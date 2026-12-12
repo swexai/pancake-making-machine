@@ -47,6 +47,9 @@ Review fuse, diode, TVS and wiring/trace ratings against the schematic. Write a 
 | MAX31865 / PT100 | Verify reference resistor, RTD topology, SPI communication, fault codes, measured temperature/calibration |
 | Safety | Confirm E-stop and cover interlock reactions, output de-energization, reset, and fault response |
 
+## 6A. Motor-driver compatibility test gate
+Actual driver: TB6600 with label DC 9–42 V; motor STEPPERONLINE 23HS32-4004S. Before any powered testing, confirm the exact module's PUL/DIR/ENA input specifications, common-anode wiring, and that NUCLEO USB +5V_CONTROL can safely source the optocoupler currents. Verify control input and return domains. With motor power disconnected, use a protected, current-limited test configuration to measure ULN2803 LOW output voltage and TB6600 PUL input current, then verify timing with a scope/logic analyzer. Do not rely on current assumptions for DRI0043 (a different driver). Motor current DIP settings must be checked against the motor 4 A/phase rating and actual TB6600 module labeling. Power OFF before changing DIP switches, wiring, or connecting/disconnecting motor windings.
+
 ## 7. Completion and release
 Required tests PASS; deviations resolved or formally risk-accepted; schematic/PCB/BOM baselines attached; safety evidence appropriate for deployment; authorized sign-off. Initial power checks do not authorize mains heater use or integrated machine operation.
 
