@@ -232,15 +232,19 @@ int main(void)
   // run_boot_motion_spin_test(5000, 12.0f);
 #endif
   
-  /* Run motion control tests */
+  /* Commissioning safety: do not run motion tests automatically at boot.
+   * Re-enable only for an explicitly controlled bench-test build with
+   * motor power isolated until wiring and enable polarity are verified. */
+#if 0
   uart_printf("\r\n=== Running Motion Control Tests ===\r\n");
   if (motion_test_run_all()) {
     uart_printf("Motor tests completed successfully!\r\n");
   } else {
     uart_printf("WARNING: Some motor tests failed!\r\n");
   }
-  
-  /* CRITICAL: Fully reset motion state after tests before starting FreeRTOS */
+#endif
+
+  /* Initialize the motor in its stopped state before starting FreeRTOS. */
   motion_init();
   
   /* Create FreeRTOS tasks */
