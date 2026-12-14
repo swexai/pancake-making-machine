@@ -688,7 +688,13 @@ static void task_safety_monitor(void *pvParameters)
     for (;;) {
         /* Safety is always checked first */
         safety_monitor();
+#if SWEXAI_STEP_COMMISSIONING
+        /* Bench mode: prevent the normal state machine from touching TIM2.
+         * Poll timeout/fault independently of the 500 ms UART task. */
+        hmi_commissioning_poll();
+#else
         control_system_update();
+#endif
         
         vTaskDelay(xDelay);
     }
