@@ -46,7 +46,7 @@ static void commissioning_step_stop(void)
     commissioning_step_active = false;
 }
 
-static bool commissioning_step_start(void)
+static bool commissioning_step_start(uint32_t pulse_ticks)
 {
     if (!safety_all_systems_ok() ||
         g_system_state.current_mode == MODE_ESTOP) {
@@ -62,7 +62,7 @@ static bool commissioning_step_start(void)
     __HAL_TIM_SET_PRESCALER(&htim2, 15U); /* 16 MHz / 16 => 1 MHz */
     __HAL_TIM_SET_AUTORELOAD(&htim2,
                             COMMISSIONING_TIMER_HZ / COMMISSIONING_STEP_HZ - 1U);
-    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, COMMISSIONING_PULSE_TICKS);
+    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, pulse_ticks);
     __HAL_TIM_SET_COUNTER(&htim2, 0U);
     /* Load the shadow ARR before enabling output (ARPE is enabled). */
     htim2.Instance->EGR = TIM_EGR_UG;
@@ -251,20 +251,30 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
 #if SWEXAI_STEP_COMMISSIONING
     /* Strict command whitelist. Normal S/H/etc. commands cannot move axes. */
     if (length == 4 && memcmp(buffer, "M100", 4) == 0) {
-        if (commissioning_step_start()) {
+        if (commissioning_step_start(COMMISSIONING_PULSE_TICKS)) {
             uart_printf("BENCH STEP: PB3/TIM2_CH2 100 Hz, 10 us HIGH; "
                         "automatic stop after 10 s. MOTOR SUPPLY OFF.\r\n");
         } else {
             uart_printf("BENCH STEP: refused (safety fault or timer error).\r\n");
         }
+    } else if (length == 5 && memcmp(buffer, "MTEST", 5) == 0) {
+        /* Meter-friendly PWM diagnostic ONLY: 100 Hz, 5 ms HIGH, 5 ms LOW.
+         * NEVER connect the powered motor driver for this test. */
+        if (commissioning_step_start(COMMISSIONING_TIMER_HZ /
+                                     (2U * COMMISSIONING_STEP_HZ))) {
+            uart_printf("BENCH MTEST: PB3 100 Hz, 50%% duty; "
+                        "10 s max. MOTOR 24 V OFF.\r\n");
+        } else {
+            uart_printf("BENCH MTEST: refused (safety fault or timer error).\r\n");
+        }
     } else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
         commissioning_step_stop();
         uart_printf("BENCH STEP: STOPPED (PB3 forced LOW).\r\n");
     } else if (length == 1 && buffer[0] == '?') {
-        uart_printf("BENCH ONLY: M100=100 Hz STEP (10 s max), M0=STOP. "
-                    "Motor 24 V must be disconnected.\r\n");
+        uart_printf("BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
+                    "M0=STOP (10 s timeout). Motor 24 V OFF.\r\n");
     } else {
-        uart_printf("BENCH ONLY: command rejected. Use M100, M0 or ?.\r\n");
+        uart_printf("BENCH ONLY: command rejected. Use M100, MTEST, M0 or ?.\r\n");
     }
     return;
 #endif
