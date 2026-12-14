@@ -167,7 +167,14 @@ void DebugMon_Handler(void)
 void USART2_IRQHandler(void)
 {
   /* USER CODE BEGIN USART2_IRQn 0 */
-
+  /* RXNE was enabled directly in MX_USART2_UART_Init.
+   * Without HAL_UART_Receive_IT, HAL's IRQ handler does not pass
+   * incoming bytes to the HMI. Read DR and forward each byte here. */
+  if (__HAL_UART_GET_FLAG(&huart2, UART_FLAG_RXNE) != RESET &&
+      __HAL_UART_GET_IT_SOURCE(&huart2, UART_IT_RXNE) != RESET) {
+    uint8_t received_byte = (uint8_t)(huart2.Instance->DR & 0xFFU);
+    uart_rx_callback(received_byte);
+  }
   /* USER CODE END USART2_IRQn 0 */
   HAL_UART_IRQHandler(&huart2);
   /* USER CODE BEGIN USART2_IRQn 1 */
