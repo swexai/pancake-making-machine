@@ -100,6 +100,12 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN Private defines */
 
+/* Bench-only, isolated STEP electrical commissioning.
+ * Set to 0 for normal application firmware. Never enable with motor power on.
+ * This build accepts only M100/M0/? via HMI and bypasses normal motion state
+ * machine commands. Physical emergency stop / power isolation still required. */
+#define SWEXAI_STEP_COMMISSIONING 1
+
 /* Simulation mode for testing without hardware */
 #define SIMULATION_MODE 1  /* Set to 1 for simulation, 0 for real hardware */
 
