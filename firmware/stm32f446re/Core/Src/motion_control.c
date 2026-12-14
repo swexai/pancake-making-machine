@@ -158,11 +158,19 @@ static void motion_update_step_frequency(float velocity_rev_s)
         last_velocity = velocity_rev_s;
 
         float step_freq = velocity_rev_s * MOTOR_STEPS_PER_REV;
-        uint32_t arr = (uint32_t)(SystemCoreClock / step_freq);
+        const uint32_t timer_counter_hz = 1000000U;
+
+        uint32_t arr =
+            (uint32_t)((float)timer_counter_hz / step_freq);
+
+        if (arr < 20U) {
+            arr = 20U;
+        }
+
         if (arr < 2) arr = 2;
 
-        /* TB6600 minimum STEP pulse: 2-3 µs. 40 ticks @ 16 MHz = 2.5 µs */
-        uint32_t pulse_ticks = 40;
+        /* TB6600 minimum STEP pulse: 2-3 µs. 10 ticks @ 16 MHz = 2.5 µs */
+        uint32_t pulse_ticks = 10;
         __HAL_TIM_SET_AUTORELOAD(&htim2, arr - 1);
         __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, pulse_ticks);
 

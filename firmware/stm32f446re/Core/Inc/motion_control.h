@@ -9,10 +9,17 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#define MOTOR_STEP_ANGLE_DEG    0.9f            /* NEMA23 0.9° per step */
-#define MOTOR_MICROSTEPS        4               /* TB6600 DIP: SW4=OFF SW5=ON SW6=OFF = 4x microstep = 1600 ppr */
-#define MOTOR_STEPS_PER_REV     ((360.0f / MOTOR_STEP_ANGLE_DEG) * MOTOR_MICROSTEPS)  /* 400 * 4 = 1600 */
-_Static_assert((int)((360.0f / 0.9f) * 4) == 1600, "MOTOR_STEPS_PER_REV must equal TB6600 ppr setting");
+#define MOTOR_STEP_ANGLE_DEG 1.8f
+#define MOTOR_MICROSTEPS     8
+
+#define MOTOR_STEPS_PER_REV \
+    ((360.0f / MOTOR_STEP_ANGLE_DEG) * MOTOR_MICROSTEPS)
+
+_Static_assert(
+    (int)((360.0f / 1.8f) * 8) == 1600,
+    "Motor configuration must produce 1600 pulses/revolution"
+);
+
 #define HOMING_SPEED_RPM        30              /* slow approach for home */
 #define NOMINAL_SPEED_RPM       12              /* 0.2 rev/s */
 
