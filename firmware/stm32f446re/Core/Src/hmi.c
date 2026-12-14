@@ -19,6 +19,88 @@
 
 static uart_buffer_t g_uart = {0};
 
+#if SWEXAI_STEP_COMMISSIONING
+/* Bench-only, motor supply DISCONNECTED. Test pin PB3/TIM2_CH2.
+ * Deliberately independent of motion_enable(): TB6600 ENA polarity has not
+ * been verified. This is NOT a safety-rated stop or emergency stop. */
+#define COMMISSIONING_STEP_HZ       100U
+#define COMMISSIONING_TIMER_HZ      1000000U
+#define COMMISSIONING_PULSE_TICKS   10U
+#define COMMISSIONING_MAX_RUN_MS    10000U
+
+extern TIM_HandleTypeDef htim2;
+static volatile bool commissioning_step_active = false;
+static uint32_t commissioning_step_started_ms = 0U;
+
+static void commissioning_step_stop(void)
+{
+    (void)HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_2);
+    /* Force an inactive LOW pin even though it normally uses timer AF1. */
+    GPIO_InitTypeDef gpio = {0};
+    gpio.Pin = THETA_STEP_Pin;
+    gpio.Mode = GPIO_MODE_OUTPUT_PP;
+    gpio.Pull = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_WritePin(THETA_STEP_GPIO_Port, THETA_STEP_Pin, GPIO_PIN_RESET);
+    HAL_GPIO_Init(THETA_STEP_GPIO_Port, &gpio);
+    commissioning_step_active = false;
+}
+
+static bool commissioning_step_start(void)
+{
+    if (!safety_all_systems_ok() ||
+        g_system_state.current_mode == MODE_ESTOP) {
+        return false;
+    }
+
+    commissioning_step_stop();
+    /* Keep direction stable and the unverified ENABLE control inactive.
+     * ENA+/ENA- must remain physically disconnected from the TB6600. */
+    HAL_GPIO_WritePin(THETA_DIR_GPIO_Port, THETA_DIR_Pin, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(THETA_EN_GPIO_Port, THETA_EN_Pin, GPIO_PIN_RESET);
+
+    __HAL_TIM_SET_PRESCALER(&htim2, 15U); /* 16 MHz / 16 => 1 MHz */
+    __HAL_TIM_SET_AUTORELOAD(&htim2,
+                            COMMISSIONING_TIMER_HZ / COMMISSIONING_STEP_HZ - 1U);
+    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, COMMISSIONING_PULSE_TICKS);
+    __HAL_TIM_SET_COUNTER(&htim2, 0U);
+    /* Load the shadow ARR before enabling output (ARPE is enabled). */
+    htim2.Instance->EGR = TIM_EGR_UG;
+    __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
+
+    GPIO_InitTypeDef gpio = {0};
+    gpio.Pin = THETA_STEP_Pin;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Pull = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    gpio.Alternate = GPIO_AF1_TIM2;
+    HAL_GPIO_Init(THETA_STEP_GPIO_Port, &gpio);
+
+    if (HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2) != HAL_OK) {
+        commissioning_step_stop();
+        return false;
+    }
+    commissioning_step_started_ms = HAL_GetTick();
+    commissioning_step_active = true;
+    return true;
+}
+#endif
+
+void hmi_commissioning_poll(void)
+{
+#if SWEXAI_STEP_COMMISSIONING
+    if (commissioning_step_active &&
+        (!safety_all_systems_ok() ||
+         g_system_state.current_mode == MODE_ESTOP ||
+         (uint32_t)(HAL_GetTick() - commissioning_step_started_ms) >=
+             COMMISSIONING_MAX_RUN_MS)) {
+        commissioning_step_stop();
+        /* Avoid UART logging from the highest-priority safety task. */
+    }
+#endif
+}
+
+
 /* ============================================================================
  * PRIVATE FUNCTIONS
  * ========================================================================= */
@@ -55,6 +137,9 @@ void hmi_init(void)
 {
     memset(&g_uart, 0, sizeof(g_uart));
     uart_init();
+#if SWEXAI_STEP_COMMISSIONING
+    commissioning_step_stop();
+#endif
     
     /* Send startup message */
     uart_printf("\r\n=== Injera Machine Control v1.0 ===\r\n");
@@ -163,6 +248,27 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
         return;
     }
     
+#if SWEXAI_STEP_COMMISSIONING
+    /* Strict command whitelist. Normal S/H/etc. commands cannot move axes. */
+    if (length == 4 && memcmp(buffer, "M100", 4) == 0) {
+        if (commissioning_step_start()) {
+            uart_printf("BENCH STEP: PB3/TIM2_CH2 100 Hz, 10 us HIGH; "
+                        "automatic stop after 10 s. MOTOR SUPPLY OFF.\\r\\n");
+        } else {
+            uart_printf("BENCH STEP: refused (safety fault or timer error).\\r\\n");
+        }
+    } else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
+        commissioning_step_stop();
+        uart_printf("BENCH STEP: STOPPED (PB3 forced LOW).\\r\\n");
+    } else if (length == 1 && buffer[0] == '?') {
+        uart_printf("BENCH ONLY: M100=100 Hz STEP (10 s max), M0=STOP. "
+                    "Motor 24 V must be disconnected.\\r\\n");
+    } else {
+        uart_printf("BENCH ONLY: command rejected. Use M100, M0 or ?.\\r\\n");
+    }
+    return;
+#endif
+
     char cmd = buffer[0];
     
     switch (cmd) {
