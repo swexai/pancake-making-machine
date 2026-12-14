@@ -253,18 +253,18 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     if (length == 4 && memcmp(buffer, "M100", 4) == 0) {
         if (commissioning_step_start()) {
             uart_printf("BENCH STEP: PB3/TIM2_CH2 100 Hz, 10 us HIGH; "
-                        "automatic stop after 10 s. MOTOR SUPPLY OFF.\\r\\n");
+                        "automatic stop after 10 s. MOTOR SUPPLY OFF.\r\n");
         } else {
-            uart_printf("BENCH STEP: refused (safety fault or timer error).\\r\\n");
+            uart_printf("BENCH STEP: refused (safety fault or timer error).\r\n");
         }
     } else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
         commissioning_step_stop();
-        uart_printf("BENCH STEP: STOPPED (PB3 forced LOW).\\r\\n");
+        uart_printf("BENCH STEP: STOPPED (PB3 forced LOW).\r\n");
     } else if (length == 1 && buffer[0] == '?') {
         uart_printf("BENCH ONLY: M100=100 Hz STEP (10 s max), M0=STOP. "
-                    "Motor 24 V must be disconnected.\\r\\n");
+                    "Motor 24 V must be disconnected.\r\n");
     } else {
-        uart_printf("BENCH ONLY: command rejected. Use M100, M0 or ?.\\r\\n");
+        uart_printf("BENCH ONLY: command rejected. Use M100, M0 or ?.\r\n");
     }
     return;
 #endif
