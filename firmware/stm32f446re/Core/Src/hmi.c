@@ -285,7 +285,7 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
             uart_printf("MOTOR TEST: refused (safety fault or timer error).\r\n");
         }
 #endif
-    else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
+    } else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
         commissioning_step_stop();
         uart_printf("BENCH STEP: STOPPED (PB3 forced LOW).\r\n");
     } else if (length == 1 && buffer[0] == '?') {
