@@ -27,10 +27,12 @@ static uart_buffer_t g_uart = {0};
 #define COMMISSIONING_TIMER_HZ      1000000U
 #define COMMISSIONING_PULSE_TICKS   10U
 #define COMMISSIONING_MAX_RUN_MS    10000U
+#define COMMISSIONING_MOTOR_RUN_MS  2000U
 
 extern TIM_HandleTypeDef htim2;
 static volatile bool commissioning_step_active = false;
 static uint32_t commissioning_step_started_ms = 0U;
+static uint32_t commissioning_step_timeout_ms = COMMISSIONING_MAX_RUN_MS;
 
 static void commissioning_step_stop(void)
 {
@@ -46,7 +48,7 @@ static void commissioning_step_stop(void)
     commissioning_step_active = false;
 }
 
-static bool commissioning_step_start(uint32_t pulse_ticks)
+static bool commissioning_step_start(uint32_t pulse_ticks, uint32_t timeout_ms)
 {
     if (!safety_all_systems_ok() ||
         g_system_state.current_mode == MODE_ESTOP) {
@@ -81,6 +83,7 @@ static bool commissioning_step_start(uint32_t pulse_ticks)
         return false;
     }
     commissioning_step_started_ms = HAL_GetTick();
+    commissioning_step_timeout_ms = timeout_ms;
     commissioning_step_active = true;
     return true;
 }
@@ -93,7 +96,7 @@ void hmi_commissioning_poll(void)
         (!safety_all_systems_ok() ||
          g_system_state.current_mode == MODE_ESTOP ||
          (uint32_t)(HAL_GetTick() - commissioning_step_started_ms) >=
-             COMMISSIONING_MAX_RUN_MS)) {
+             commissioning_step_timeout_ms)) {
         commissioning_step_stop();
         /* Avoid UART logging from the highest-priority safety task. */
     }
@@ -250,8 +253,10 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     
 #if SWEXAI_STEP_COMMISSIONING
     /* Strict command whitelist. Normal S/H/etc. commands cannot move axes. */
+#if !SWEXAI_MOTOR_TEST_ENABLED
     if (length == 4 && memcmp(buffer, "M100", 4) == 0) {
-        if (commissioning_step_start(COMMISSIONING_PULSE_TICKS)) {
+        if (commissioning_step_start(COMMISSIONING_PULSE_TICKS,
+                                     COMMISSIONING_MAX_RUN_MS)) {
             uart_printf("BENCH STEP: PB3/TIM2_CH2 100 Hz, 10 us HIGH; "
                         "automatic stop after 10 s. MOTOR SUPPLY OFF.\r\n");
         } else {
@@ -261,20 +266,42 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
         /* Meter-friendly PWM diagnostic ONLY: 100 Hz, 5 ms HIGH, 5 ms LOW.
          * NEVER connect the powered motor driver for this test. */
         if (commissioning_step_start(COMMISSIONING_TIMER_HZ /
-                                     (2U * COMMISSIONING_STEP_HZ))) {
+                                     (2U * COMMISSIONING_STEP_HZ),
+                                     COMMISSIONING_MAX_RUN_MS)) {
             uart_printf("BENCH MTEST: PB3 100 Hz, 50%% duty; "
                         "10 s max. MOTOR 24 V OFF.\r\n");
         } else {
             uart_printf("BENCH MTEST: refused (safety fault or timer error).\r\n");
         }
-    } else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
+#else
+    /* Motor testing is intentionally unavailable in the default build.
+     * With compile-time opt-in, only production 10 us STEP pulses are used.
+     * Software timeout / UART STOP do not replace hardwired isolation. */
+    if (length == 4 && memcmp(buffer, "MRUN", 4) == 0) {
+        if (commissioning_step_start(COMMISSIONING_PULSE_TICKS,
+                                     COMMISSIONING_MOTOR_RUN_MS)) {
+            uart_printf("MOTOR TEST: 100 Hz, 10 us STEP, 2 s maximum.\r\n");
+        } else {
+            uart_printf("MOTOR TEST: refused (safety fault or timer error).\r\n");
+        }
+#endif
+    else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
         commissioning_step_stop();
         uart_printf("BENCH STEP: STOPPED (PB3 forced LOW).\r\n");
     } else if (length == 1 && buffer[0] == '?') {
-        uart_printf("BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
-                    "M0=STOP (10 s timeout). Motor 24 V OFF.\r\n");
+#if SWEXAI_MOTOR_TEST_ENABLED
+        uart_printf("MOTOR COMMISSIONING: MRUN=100 Hz/2s, M0=STOP. "
+                    "MTEST disabled. HARDWIRED E-STOP REQUIRED.\r\n");
+#else
+        uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
+                    "M0=STOP (10s max). MOTOR 24V OFF.\r\n");
+#endif
     } else {
-        uart_printf("BENCH ONLY: command rejected. Use M100, MTEST, M0 or ?.\r\n");
+#if SWEXAI_MOTOR_TEST_ENABLED
+        uart_printf("MOTOR MODE: rejected. Use MRUN, M0 or ?.\r\n");
+#else
+        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, M0 or ?.\r\n");
+#endif
     }
     return;
 #endif
