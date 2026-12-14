@@ -37,6 +37,10 @@ typedef struct {
 /* HMI initialization */
 void hmi_init(void);
 
+/* Bench STEP commissioning: enforced stop timeout and fault polling.
+ * No-op in ordinary firmware builds. */
+void hmi_commissioning_poll(void);
+
 /* Update HMI state */
 void hmi_update(void);
 
