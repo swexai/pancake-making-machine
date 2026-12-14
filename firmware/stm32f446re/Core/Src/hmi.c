@@ -28,11 +28,20 @@ static uart_buffer_t g_uart = {0};
 #define COMMISSIONING_PULSE_TICKS   10U
 #define COMMISSIONING_MAX_RUN_MS    10000U
 #define COMMISSIONING_MOTOR_RUN_MS  2000U
+#define COMMISSIONING_ENABLE_TEST_MS 5000U
 
 extern TIM_HandleTypeDef htim2;
 static volatile bool commissioning_step_active = false;
 static uint32_t commissioning_step_started_ms = 0U;
 static uint32_t commissioning_step_timeout_ms = COMMISSIONING_MAX_RUN_MS;
+static volatile bool commissioning_enable_test_active = false;
+static uint32_t commissioning_enable_test_started_ms = 0U;
+
+static void commissioning_enable_test_stop(void)
+{
+    HAL_GPIO_WritePin(THETA_EN_GPIO_Port, THETA_EN_Pin, GPIO_PIN_RESET);
+    commissioning_enable_test_active = false;
+}
 
 static void commissioning_step_stop(void)
 {
@@ -56,6 +65,7 @@ static bool commissioning_step_start(uint32_t pulse_ticks, uint32_t timeout_ms)
     }
 
     commissioning_step_stop();
+    commissioning_enable_test_stop();
     /* Keep direction stable and the unverified ENABLE control inactive.
      * ENA+/ENA- must remain physically disconnected from the TB6600. */
     HAL_GPIO_WritePin(THETA_DIR_GPIO_Port, THETA_DIR_Pin, GPIO_PIN_RESET);
@@ -99,6 +109,13 @@ void hmi_commissioning_poll(void)
              commissioning_step_timeout_ms)) {
         commissioning_step_stop();
         /* Avoid UART logging from the highest-priority safety task. */
+    }
+    if (commissioning_enable_test_active &&
+        (!safety_all_systems_ok() ||
+         g_system_state.current_mode == MODE_ESTOP ||
+         (uint32_t)(HAL_GetTick() - commissioning_enable_test_started_ms) >=
+             COMMISSIONING_ENABLE_TEST_MS)) {
+        commissioning_enable_test_stop();
     }
 #endif
 }
@@ -285,8 +302,28 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
             uart_printf("MOTOR TEST: refused (safety fault or timer error).\r\n");
         }
 #endif
+    } else if (length == 3 && memcmp(buffer, "EN1", 3) == 0 &&
+               !SWEXAI_MOTOR_TEST_ENABLED) {
+        /* Unpowered ENA- sinking test only. Does NOT control driver power. */
+        commissioning_step_stop();
+        commissioning_enable_test_stop();
+        if (!safety_all_systems_ok() ||
+            g_system_state.current_mode == MODE_ESTOP) {
+            uart_printf("BENCH EN: refused (safety fault).\r\n");
+        } else {
+            commissioning_enable_test_started_ms = HAL_GetTick();
+            commissioning_enable_test_active = true;
+            HAL_GPIO_WritePin(THETA_EN_GPIO_Port, THETA_EN_Pin, GPIO_PIN_SET);
+            uart_printf("BENCH EN: PB5 HIGH / U10 pin 16 LOW expected; "
+                        "5s max. DRIVER ENA DISCONNECTED, 24V OFF.\r\n");
+        }
+    } else if (length == 3 && memcmp(buffer, "EN0", 3) == 0 &&
+               !SWEXAI_MOTOR_TEST_ENABLED) {
+        commissioning_enable_test_stop();
+        uart_printf("BENCH EN: PB5 LOW / U10 pin 16 released.\r\n");
     } else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
         commissioning_step_stop();
+        commissioning_enable_test_stop();
         uart_printf("BENCH STEP: STOPPED (PB3 forced LOW).\r\n");
     } else if (length == 1 && buffer[0] == '?') {
 #if SWEXAI_MOTOR_TEST_ENABLED
@@ -294,13 +331,13 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
                     "MTEST disabled. HARDWIRED E-STOP REQUIRED.\r\n");
 #else
         uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
-                    "M0=STOP (10s max). MOTOR 24V OFF.\r\n");
+                    "EN1/EN0=enable pin test (5s max), M0=STOP. MOTOR 24V OFF.\r\n");
 #endif
     } else {
 #if SWEXAI_MOTOR_TEST_ENABLED
         uart_printf("MOTOR MODE: rejected. Use MRUN, M0 or ?.\r\n");
 #else
-        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, M0 or ?.\r\n");
+        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, EN1, EN0, M0 or ?.\r\n");
 #endif
     }
     return;
