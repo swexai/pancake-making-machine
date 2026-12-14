@@ -100,14 +100,26 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN Private defines */
 
-/* Bench-only, isolated STEP electrical commissioning.
- * Set to 0 for normal application firmware. Never enable with motor power on.
- * This build accepts only M100/M0/? via HMI and bypasses normal motion state
- * machine commands. Physical emergency stop / power isolation still required. */
+/* STEP commissioning only; normal application state machine is bypassed.
+ * Build flags are mutually exclusive. Software STOP is NOT a safety-rated stop.
+ * A hardware E-stop / motor power isolator is required for any motor run. */
 #define SWEXAI_STEP_COMMISSIONING 1
 
+/* Default OFF. Only change to 1 after the independent hardware E-stop,
+ * power isolation, TB6600 enable behavior, and real safety inputs are
+ * validated. Enabling this removes MTEST and M100 and exposes MRUN instead.
+ * Never use MOTOR mode with SIMULATION_MODE == 1. */
+#define SWEXAI_MOTOR_TEST_ENABLED 0
+
+#if SWEXAI_MOTOR_TEST_ENABLED && !SWEXAI_STEP_COMMISSIONING
+#error "Motor test requires SWEXAI_STEP_COMMISSIONING"
+#endif
 /* Simulation mode for testing without hardware */
 #define SIMULATION_MODE 1  /* Set to 1 for simulation, 0 for real hardware */
+
+#if SWEXAI_MOTOR_TEST_ENABLED && SIMULATION_MODE
+#error "Motor test requires real safety inputs (SIMULATION_MODE=0)"
+#endif
 
 /* Custom utility functions */
 uint32_t HAL_GetMicrosecond(void);
