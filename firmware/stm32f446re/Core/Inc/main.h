@@ -67,6 +67,8 @@ void Error_Handler(void);
 #define USART_TX_GPIO_Port GPIOA
 #define USART_RX_Pin GPIO_PIN_3
 #define USART_RX_GPIO_Port GPIOA
+#define CS_MAX31865_Pin GPIO_PIN_4
+#define CS_MAX31865_GPIO_Port GPIOA
 #define SPI1_CLK_Pin GPIO_PIN_5
 #define SPI1_CLK_GPIO_Port GPIOA
 #define START_BTN_Pin GPIO_PIN_4

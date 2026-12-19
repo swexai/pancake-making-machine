@@ -613,7 +613,7 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_4, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, START_BTN_Pin|STOP_BTN_Pin|HOME_THETA_Pin|HOME_RADIAL_Pin
@@ -623,18 +623,21 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOB, THETA_DIR_Pin|THETA_EN_Pin|Power_Indicator_Pin|RADIAL_DIR_Pin
                           |RADIAL_EN_Pin, GPIO_PIN_RESET);
 
+  /* MAX31865 CS inactive at startup */
+  HAL_GPIO_WritePin(GPIOA, CS_MAX31865_Pin, GPIO_PIN_SET);
+
   /*Configure GPIO pins : ESTOP_Pin COVER_SW_Pin */
   GPIO_InitStruct.Pin = ESTOP_Pin|COVER_SW_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : PA4 */
-  GPIO_InitStruct.Pin = GPIO_PIN_4;
+  /*Configure GPIO pin : CS_MAX31865_Pin */
+  GPIO_InitStruct.Pin = CS_MAX31865_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+  HAL_GPIO_Init(CS_MAX31865_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : START_BTN_Pin STOP_BTN_Pin HOME_THETA_Pin HOME_RADIAL_Pin
                            SPARE_DI_Pin */
