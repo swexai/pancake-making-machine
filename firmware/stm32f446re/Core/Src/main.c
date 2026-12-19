@@ -613,7 +613,7 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOC, START_BTN_Pin|STOP_BTN_Pin|HOME_THETA_Pin|HOME_RADIAL_Pin
@@ -622,9 +622,6 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, THETA_DIR_Pin|THETA_EN_Pin|Power_Indicator_Pin|RADIAL_DIR_Pin
                           |RADIAL_EN_Pin, GPIO_PIN_RESET);
-
-  /* MAX31865 CS inactive at startup */
-  HAL_GPIO_WritePin(GPIOA, CS_MAX31865_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pins : ESTOP_Pin COVER_SW_Pin */
   GPIO_InitStruct.Pin = ESTOP_Pin|COVER_SW_Pin;
