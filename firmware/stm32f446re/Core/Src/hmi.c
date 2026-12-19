@@ -55,6 +55,56 @@ static void commissioning_max31865_read_config(void)
                     (unsigned int)status);
     }
 }
+/* Select/deselect around each transaction. Returns false on HAL failure. */
+static bool commissioning_max31865_reg_read(uint8_t reg, uint8_t *value)
+{
+    uint8_t tx[2] = {(uint8_t)(reg & 0x7FU), 0xFFU};
+    uint8_t rx[2] = {0U, 0U};
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
+    HAL_StatusTypeDef status =
+        HAL_SPI_TransmitReceive(&hspi1, tx, rx, sizeof(tx), 100U);
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
+    if (status != HAL_OK) {
+        return false;
+    }
+    *value = rx[1];
+    return true;
+}
+
+static bool commissioning_max31865_reg_write(uint8_t reg, uint8_t value)
+{
+    uint8_t tx[2] = {(uint8_t)(reg | 0x80U), value};
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
+    HAL_StatusTypeDef status = HAL_SPI_Transmit(&hspi1, tx, sizeof(tx), 100U);
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
+    return status == HAL_OK;
+}
+
+/* Bench diagnostic: toggle only the 3-wire configuration bit (D4).
+ * Requires default configuration 0x00, with no bias or conversions running.
+ * Always attempt to restore default config following a write. */
+static void commissioning_max31865_write_read_test(void)
+{
+    uint8_t before = 0xFFU, during = 0xFFU, after = 0xFFU;
+    if (!commissioning_max31865_reg_read(0x00U, &before)) {
+        uart_printf("BENCH RTDTEST: FAIL reading initial config.\r\n");
+        return;
+    }
+    if (before != 0x00U) {
+        uart_printf("BENCH RTDTEST: ABORT initial config 0x%02X (expected 0x00).\r\n",
+                    (unsigned int)before);
+        return;
+    }
+    bool write_ok = commissioning_max31865_reg_write(0x00U, 0x10U);
+    bool read_ok = write_ok && commissioning_max31865_reg_read(0x00U, &during);
+    bool restore_ok = commissioning_max31865_reg_write(0x00U, before);
+    bool verify_ok = restore_ok && commissioning_max31865_reg_read(0x00U, &after);
+    uart_printf("BENCH RTDTEST: initial=0x%02X, test=0x%02X, restored=0x%02X; %s.\r\n",
+                (unsigned int)before, (unsigned int)during, (unsigned int)after,
+                (write_ok && read_ok && during == 0x10U &&
+                 restore_ok && verify_ok && after == before) ? "PASS" : "FAIL");
+}
+
 static volatile bool commissioning_step_active = false;
 static uint32_t commissioning_step_started_ms = 0U;
 static uint32_t commissioning_step_timeout_ms = COMMISSIONING_MAX_RUN_MS;
@@ -329,6 +379,8 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     } else if (length == 4 && memcmp(buffer, "RTD?", 4) == 0) {
         /* No heater or motor activity; simulation mode remains enabled. */
         commissioning_max31865_read_config();
+    } else if (length == 7 && memcmp(buffer, "RTDTEST", 7) == 0) {
+        commissioning_max31865_write_read_test();
     } else if (length == 3 && memcmp(buffer, "EN1", 3) == 0 &&
                !SWEXAI_MOTOR_TEST_ENABLED) {
         /* Unpowered ENA- sinking test only. Does NOT control driver power. */
@@ -358,14 +410,14 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
                     "MTEST disabled. HARDWIRED E-STOP REQUIRED.\r\n");
 #else
         uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
-                    "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI config read. "
+                    "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI read, RTDTEST=write/read. "
                     "MOTOR 24V OFF.\r\n");
 #endif
     } else {
 #if SWEXAI_MOTOR_TEST_ENABLED
         uart_printf("MOTOR MODE: rejected. Use MRUN, M0 or ?.\r\n");
 #else
-        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, EN1, EN0, M0, RTD? or ?.\r\n");
+        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, EN1, EN0, M0, RTD?, RTDTEST or ?.\r\n");
 #endif
     }
     return;
