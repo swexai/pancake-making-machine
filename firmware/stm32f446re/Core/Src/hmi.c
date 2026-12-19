@@ -31,6 +31,30 @@ static uart_buffer_t g_uart = {0};
 #define COMMISSIONING_ENABLE_TEST_MS 5000U
 
 extern TIM_HandleTypeDef htim2;
+extern SPI_HandleTypeDef hspi1;
+
+/* Read-only MAX31865 SPI diagnostic. No RTD or heater required.
+ * BENCH ONLY: motor 24 V and Korad 5 V OFF.
+ * CS must be released HIGH even if the transfer fails. */
+static void commissioning_max31865_read_config(void)
+{
+    uint8_t tx[2] = {0x00U, 0xFFU}; /* 0x00: read config register */
+    uint8_t rx[2] = {0U, 0U};
+
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
+    HAL_StatusTypeDef status =
+        HAL_SPI_TransmitReceive(&hspi1, tx, rx, sizeof(tx), 100U);
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
+
+    if (status == HAL_OK) {
+        uart_printf("BENCH RTD: MAX31865 config (0x00) = 0x%02X; "
+                    "SPI transfer OK; device response not yet proven.\r\n",
+                    (unsigned int)rx[1]);
+    } else {
+        uart_printf("BENCH RTD: SPI transfer failed (HAL status %u).\r\n",
+                    (unsigned int)status);
+    }
+}
 static volatile bool commissioning_step_active = false;
 static uint32_t commissioning_step_started_ms = 0U;
 static uint32_t commissioning_step_timeout_ms = COMMISSIONING_MAX_RUN_MS;
@@ -302,6 +326,9 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
             uart_printf("MOTOR TEST: refused (safety fault or timer error).\r\n");
         }
 #endif
+    } else if (length == 4 && memcmp(buffer, "RTD?", 4) == 0) {
+        /* No heater or motor activity; simulation mode remains enabled. */
+        commissioning_max31865_read_config();
     } else if (length == 3 && memcmp(buffer, "EN1", 3) == 0 &&
                !SWEXAI_MOTOR_TEST_ENABLED) {
         /* Unpowered ENA- sinking test only. Does NOT control driver power. */
@@ -331,13 +358,14 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
                     "MTEST disabled. HARDWIRED E-STOP REQUIRED.\r\n");
 #else
         uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
-                    "EN1/EN0=enable pin test (5s max), M0=STOP. MOTOR 24V OFF.\r\n");
+                    "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI config read. "
+                    "MOTOR 24V OFF.\r\n");
 #endif
     } else {
 #if SWEXAI_MOTOR_TEST_ENABLED
         uart_printf("MOTOR MODE: rejected. Use MRUN, M0 or ?.\r\n");
 #else
-        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, EN1, EN0, M0 or ?.\r\n");
+        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, EN1, EN0, M0, RTD? or ?.\r\n");
 #endif
     }
     return;
