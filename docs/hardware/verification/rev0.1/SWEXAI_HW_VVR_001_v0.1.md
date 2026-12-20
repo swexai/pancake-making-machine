@@ -105,3 +105,38 @@ v0.1 — 2026-12-11 — Initial record from reported power commissioning measure
 Prepared from operator-reported data; independent review and sign-off pending.
 
 > This Markdown edition preserves the contents of the v0.1 PDF report for review in GitHub.
+
+## 3B. Follow-up commissioning — 2026-12-19 to 2026-12-20 (SPI, controller, safety readiness)
+
+**Test context.** NUCLEO-F446RE powered from USB, supplying the MAX31865 logic rail; Korad 5 V and Mean Well 24 V kept OFF for temperature/SPI diagnostics. No PT100 probe or heater was connected. Firmware remained in `SIMULATION_MODE = 1`. All results below are operator-reported; screenshots were shared in the commissioning conversation but are not attached to this repository.
+
+| Test ID(s) | Test / evidence | Result | Interpretation |
+|---|---|---|---|
+| TMP-002 | U11 MAX31865 VDD-to-GND_LOGIC = **3.29 V** | PASS | Correct local logic voltage at measurement time |
+| TMP-003 | PA4 / U11 CS idle = **3.29 V** after clean rebuild and reconnection | PASS | Active-low chip select deselected when idle. Earlier 0.06 V observation resolved; exact reason not proven |
+| TMP-004..007 | Continuity: PA4→CS pin 16; PA5→SCLK pin 15; PA6→SDO/MISO pin 17; PA7→SDI/MOSI pin 14 | PASS (operator continuity reports) | Validated point-to-point DC connections only; does not by itself prove signal integrity |
+| TMP-009 | Earlier register reads intermittent `0xFF`/`0x80`; write/read test returned `0x08` instead of `0x10` | Historical FAIL | During diagnosis, an incorrect header connection (J15) was corrected; configuration, build, and SPI clock were changed. Root cause not conclusively isolated |
+| TMP-008 | **RTDTEST: initial=0x00, test=0x10, restored=0x00; PASS** | **PASS** | Correct bidirectional MAX31865 configuration-register transaction, reversible write, and restoration at the tested clock/configuration |
+| TMP-010 | Actual PT100 readout, resistance conversion, sensor wiring/fault handling | PENDING | Serial output `SIM: Temp=...` is simulated, not measured plate temperature |
+| MOT-015 | Bench STEP PWM and ULN2803 ENABLE level/timeout diagnostics | PARTIAL | Electrical-level exercises completed; no qualification of powered motor stopping, thermal behavior, or driver control-current envelope |
+| SAFE-002 | 2NC emergency-stop button reportedly received | PENDING | Contacts, switch ratings, wiring, power isolation, and fail-safe behavior not yet tested |
+| PWM-001 | TIM4 CH1 / PB6 pump output | PENDING | Operator reports a local configuration fix; latest reviewed GitHub code still used output compare (not PWM). No live waveform measurement |
+
+**Confirmed MAX31865 assembly/package:** DigiKey order identified `MAX31865AAP+` (20-SSOP), U11. SDO is pin 17, SDI pin 14, SCLK pin 15, and CS pin 16. The above continuity tests were checked against this package.
+
+**Working SPI setup at PASS:** SPI1 CPOL LOW, CPHA second edge (**Mode 1**), baud-rate prescaler **256**, software CS on PA4 held HIGH at idle. The earlier prescaler 4 setup produced unreliable register values. This successful bench transaction is not yet a full temperature-sensing qualification or sustained communication stress test.
+
+**Evidence and safety gates:** Retain power and measurement screenshots in the controlled record before final sign-off. The emergency-stop is **not installed or validated**; do not approve powered motor motion based on firmware timeouts or the pushbutton merely arriving. The external 24 V motor and mains heater power must remain isolated during the described SPI bench work.
+
+**Change of status from initial v0.1:** The original `TMP-001`, `MOT-001`, `INT-001` umbrella rows in section 3 reflected the *2026-12-11 baseline*. They are not updated in place; later **partial subsystem progress** is captured by the numbered follow-up tests above. The full RTD/temperature, motor, and integration requirements remain open.
+
+### Current disposition (2026-12-20)
+
+- **PASS:** Basic distribution tests previously recorded, STM32 USB supply basics, four SPI wire continuity checks, MAX31865 supply/CS idle and reversible SPI register transaction.
+- **PARTIAL / not qualified:** Theta STEP/ENABLE electrical diagnostics, complete STM32 integration and motor-driver interface, TIM4 PWM configuration, isolation assurance.
+- **PENDING / BLOCKED:** 3-wire PT100 measurement and fault simulation, rated E-stop system/cover interlock, powered motor functional and safe-stop validation, all input/output channel verification, overcurrent/surge/fault coordination, heater safety and machine-level validation.
+
+**Release disposition remains: NOT APPROVED.** This addendum is a record of bench commissioning, not a machine safety certification.
+
+## 8A. Change log addendum
+2026-12-20 — Recorded MAX31865 U11 3.29 V supply, corrected CS idle state, four SPI continuity PASS results, successful Mode 1 / prescaler-256 RTDTEST read/write/restore, unresolved PT100 and safety work, and TIM4 GitHub-versus-local discrepancy. Prior report sections retained as historical baseline.
