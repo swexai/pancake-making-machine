@@ -10,3 +10,5 @@ These GitHub-native **Markdown and CSV transcriptions** are intended for version
 Outstanding: full input-protection qualification, actual schematic/BOM traceability, isolation review, STM32 integration, I/O, motion, temperature, E-stop, and complete machine validation.
 
 2026-12-12: Added field/logic continuity, logic rail checks, standalone NUCLEO 3.3/5 V and jumper confirmation, unpowered ULN2803/Axis-A interface wiring, TB6600 identification/settings, and NEMA 23 resistance measurements. Powered driver input and motor rotation tests remain pending.
+
+2026-12-20 update: Added MAX31865 SPI bench verification (U11 VDD 3.29 V; CS idle 3.29 V; PA4/PA5/PA6/PA7 continuity PASS; SPI Mode 1, prescaler 256; `RTDTEST initial=0x00 test=0x10 restored=0x00; PASS`). Added historical failed attempts, pending PT100 real measurements, operator-reported E-stop receipt without safety commissioning, and TIM4 PWM status requiring GitHub source/waveform verification. Overall **NOT APPROVED**; simulation temperatures are not physical measurements.
