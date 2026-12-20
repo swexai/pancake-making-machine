@@ -57,3 +57,18 @@ Required tests PASS; deviations resolved or formally risk-accepted; schematic/PC
 Tester: pending · Hardware reviewer: pending · Release approver: pending.
 
 > This Markdown edition preserves the contents of the v0.1 PDF test plan for review in GitHub.
+
+## 9. Temperature SPI and commissioning test extension (2026-12-20)
+
+This addendum expands the plan without retroactively changing the original 2026-12-11 baseline.
+
+1. With 24 V motor/field supplies and heater OFF, power the NUCLEO through USB and verify U11 MAX31865 3.3 V rail and CS idle HIGH.
+2. With *all power removed*, verify continuity from STM32 PA4/PA5/PA6/PA7 to U11 SSOP-20 CS/SCLK/SDO/SDI (pins 16/15/17/14 respectively). Log measured resistance when available.
+3. Configure STM32 SPI1 CPOL LOW, CPHA second edge (Mode 1), prescaler 256. Confirm regenerated source, rebuild/flash version, and PA4 default SET.
+4. Execute the `RTD?` configuration-register read, followed by `RTDTEST`, which reads `0x00`, writes `0x10`, reads back, restores `0x00`, and verifies restoration. Acceptance for the digital register path: `initial=0x00, test=0x10, restored=0x00; PASS`. Fail-safe restoration and chip-select deassertion are required even if an SPI transaction fails.
+5. Separately test the PT100 in its actual 3-wire configuration at J18: reference resistor, lead mapping, excitation, RTD conversion and temperature accuracy at controlled reference points, open/short sensor faults and recovery. No simulated temperature printout may be used as evidence of actual sensor measurement.
+6. Retest SPI reliability through repeated read/write cycles and after reset, and capture actual traces if intermittent values reappear.
+7. For TIM4/PB6, verify PWM Generation CH1 in the .ioc and generated code (`HAL_TIM_PWM_Init`, `TIM_OCMODE_PWM1`, `HAL_TIM_PWM_ConfigChannel`), then measure waveform with external loads safely disconnected.
+8. E-stop button receipt alone is not acceptance; document contact ratings, NC contact release/press readings, safe power-removal architecture, fail-safe logic, and independent validation before any powered motion authorization.
+
+**Release gate remains closed** until physical protection, all required I/O, powered motion safe stop, sensor faults, and machine validation have been completed and reviewed.
