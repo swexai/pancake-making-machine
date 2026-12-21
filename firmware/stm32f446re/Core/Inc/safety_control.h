@@ -9,7 +9,8 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-/* Safety input pins (active low for NC switches) */
+/* E-stop PA0: HIGH = open NC field loop / stop; LOW = healthy energized loop.
+ * Cover input polarity is separately defined; E-stop is monitored in simulation. */
 #define ESTOP_DEBOUNCE_MS       50
 #define COVER_DEBOUNCE_MS       100
 #define THERMAL_CUTOFF_THRESHOLD_C  250  /* Thermal cutoff setpoint */
