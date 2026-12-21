@@ -47,37 +47,34 @@ void safety_init(void)
 }
 
 /**
- * @brief Check E-stop input with debouncing
- * E-stop is active LOW (NC switch) - pressed = 0, released = 1
+ * @brief Monitor physical E-stop via isolated PC817 input, including in simulation mode.
+ * NC field contact energized: PA0 LOW = released; open contact, broken wire,
+ * or lost 24 V field power: PA0 HIGH = stop requested.
+ * The FAULT_ESTOP bit remains latched after the contact is restored.
+ * This software monitoring does NOT replace independent hardware power removal.
  */
 void safety_estop_check(void)
 {
-#if SIMULATION_MODE
-    /* Simulation: E-stop is never pressed unless manually triggered */
-    GPIO_PinState estop_pin = GPIO_PIN_SET;  /* Released (not pressed) */
-#else
     GPIO_PinState estop_pin = HAL_GPIO_ReadPin(ESTOP_GPIO_Port, ESTOP_Pin);
-#endif
-    
-    if (estop_pin == GPIO_PIN_RESET) {
-        /* E-stop pressed (active low) */
-        g_safety_inputs.estop_debounce_counter++;
-        
-        if (g_safety_inputs.estop_debounce_counter >= (ESTOP_DEBOUNCE_MS / 1)) {
-            if (!g_safety_inputs.estop_pressed) {
-                /* Transition from released to pressed */
-                g_safety_inputs.estop_pressed = true;
+
+    if (estop_pin == GPIO_PIN_SET) {
+        /* Open/lost field loop: assert the E-stop fault after debounce. */
+        if (g_safety_inputs.estop_debounce_counter < ESTOP_DEBOUNCE_MS) {
+            g_safety_inputs.estop_debounce_counter++;
+        }
+
+        if (g_safety_inputs.estop_debounce_counter >= ESTOP_DEBOUNCE_MS) {
+            g_safety_inputs.estop_pressed = true;
+            if (!safety_has_fault(FAULT_ESTOP)) {
                 safety_set_fault(FAULT_ESTOP);
                 g_fault_status.immediate_shutdown_required = true;
             }
         }
     } else {
-        /* E-stop released */
+        /* Restored loop: record physical state, but NEVER auto-clear the fault.
+         * Recovery needs an explicit, separately verified reset procedure. */
         g_safety_inputs.estop_debounce_counter = 0;
-        if (g_safety_inputs.estop_pressed) {
-            g_safety_inputs.estop_pressed = false;
-            safety_clear_fault(FAULT_ESTOP);
-        }
+        g_safety_inputs.estop_pressed = false;
     }
 }
 
