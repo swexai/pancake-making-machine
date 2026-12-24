@@ -102,6 +102,17 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN Private defines */
 
+/* Explicitly opt-in, STM32 USB-only TIM2_CH2/PB3 electrical diagnostic.
+ * REQUIRES removal of ALL external PB3 / TB6600 / field wiring.
+ * 0 (default): normal firmware with fully active E-stop checks.
+ * 1: stand-alone UART-triggered PWM diagnostic, not machine firmware.
+ * Never set to 1 for an assembled or energized machine. */
+#define SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC 0
+
+#if SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC && SWEXAI_MOTOR_TEST_ENABLED
+#error "Isolated PWM pin diagnostic cannot be used with motor test"
+#endif
+
 /* STEP commissioning only; normal application state machine is bypassed.
  * Build flags are mutually exclusive. Software STOP is NOT a safety-rated stop.
  * A hardware E-stop / motor power isolator is required for any motor run. */
