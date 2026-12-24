@@ -102,12 +102,24 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN Private defines */
 
+/* Explicit opt-in PCB logic-only PWM diagnostic, default OFF.
+ * Only NUCLEO USB + current-limited PCB 5 V may be powered.
+ * TB6600 ALL six PUL/DIR/ENA wires and motor power MUST be removed,
+ * Mean Well 24 V and field E-stop supply MUST remain disconnected.
+ * This standalone binary intentionally does NOT start machine tasks or
+ * evaluate field E-stop, and is NEVER permitted on an assembled machine. */
+#define SWEXAI_PCB_LOGIC_PWM_DIAGNOSTIC 0
+
 /* Explicitly opt-in, STM32 USB-only TIM2_CH2/PB3 electrical diagnostic.
  * REQUIRES removal of ALL external PB3 / TB6600 / field wiring.
  * 0 (default): normal firmware with fully active E-stop checks.
  * 1: stand-alone UART-triggered PWM diagnostic, not machine firmware.
  * Never set to 1 for an assembled or energized machine. */
 #define SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC 0
+
+#if SWEXAI_PCB_LOGIC_PWM_DIAGNOSTIC && (SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC || SWEXAI_MOTOR_TEST_ENABLED)
+#error "PCB logic-only PWM test cannot coexist with isolated pin or motor tests"
+#endif
 
 #if SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC && SWEXAI_MOTOR_TEST_ENABLED
 #error "Isolated PWM pin diagnostic cannot be used with motor test"
