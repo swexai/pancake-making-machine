@@ -115,6 +115,10 @@ static void isolated_pb3_pwm_diagnostic(void)
     static const char stopped[] = "PB3 PWM STOPPED. Reset to repeat.\r\n";
     uint8_t command = 0U;
 
+    /* This isolated mode uses blocking HAL_UART_Receive(). The normal
+     * application's USART2 RXNE ISR otherwise consumes incoming bytes before
+     * the polling receiver can see them. Do not change the normal UART mode. */
+    __HAL_UART_DISABLE_IT(&huart2, UART_IT_RXNE);
     HAL_GPIO_WritePin(THETA_DIR_GPIO_Port, THETA_DIR_Pin, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(THETA_EN_GPIO_Port, THETA_EN_Pin, GPIO_PIN_RESET);
     HAL_UART_Transmit(&huart2, (uint8_t *)intro, sizeof(intro)-1U, 1000U);
