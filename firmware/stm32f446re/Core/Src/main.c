@@ -101,6 +101,60 @@ static void run_boot_motion_spin_test(uint32_t hold_ms, float rpm);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+#if SWEXAI_PCB_LOGIC_PWM_DIAGNOSTIC
+/* Logic-only PCB test. Requires physical removal of ALL TB6600 motor power
+ * AND PUL/DIR/ENA wiring. The 24 V field supply remains disconnected.
+ * Only STM32 USB and current-limited PCB 5 V may be powered.
+ * Does not start the normal application, so it cannot be used for motion. */
+static void pcb_logic_pwm_diagnostic(void)
+{
+    static const char intro[] =
+        "\r\nPCB LOGIC-ONLY PWM DIAGNOSTIC -- NO MOTOR DRIVER\r\n"
+        "TB6600 ALL leads removed; 24 V field OFF; Korad 5 V only.\r\n"
+        "Send B to run PB3 at 100 Hz, 50% duty for 10 seconds.\r\n";
+    static const char running[] = "PCB LOGIC PWM ACTIVE: 10 s; check J12_1 PUL- to GND_FIELD.\r\n";
+    static const char stopped[] = "PCB LOGIC PWM STOPPED; PB3 LOW. Reset to repeat.\r\n";
+    uint8_t command = 0U;
+    GPIO_InitTypeDef gpio = {0};
+
+    /* The normal USART2 IRQ consumes RX bytes; use blocking RX here only. */
+    __HAL_UART_DISABLE_IT(&huart2, UART_IT_RXNE);
+    (void)HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_2);
+    HAL_GPIO_WritePin(THETA_DIR_GPIO_Port, THETA_DIR_Pin, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(THETA_EN_GPIO_Port, THETA_EN_Pin, GPIO_PIN_RESET);
+    HAL_UART_Transmit(&huart2, (uint8_t *)intro, sizeof(intro)-1U, 1000U);
+
+    while (command != (uint8_t)'B') {
+        (void)HAL_UART_Receive(&huart2, &command, 1U, 100U);
+    }
+
+    /* TIM2 input clock 16 MHz, prescaler 15 -> 1 MHz counter clock. */
+    __HAL_TIM_SET_PRESCALER(&htim2, 15U);
+    __HAL_TIM_SET_AUTORELOAD(&htim2, 9999U);
+    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 5000U);
+    __HAL_TIM_SET_COUNTER(&htim2, 0U);
+    htim2.Instance->EGR = TIM_EGR_UG;
+    __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
+
+    gpio.Pin = THETA_STEP_Pin;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Pull = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    gpio.Alternate = GPIO_AF1_TIM2;
+    HAL_GPIO_Init(THETA_STEP_GPIO_Port, &gpio);
+    if (HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2) == HAL_OK) {
+        HAL_UART_Transmit(&huart2, (uint8_t *)running, sizeof(running)-1U, 1000U);
+        HAL_Delay(10000U);
+    }
+    (void)HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_2);
+    HAL_GPIO_WritePin(THETA_STEP_GPIO_Port, THETA_STEP_Pin, GPIO_PIN_RESET);
+    gpio.Mode = GPIO_MODE_OUTPUT_PP;
+    HAL_GPIO_Init(THETA_STEP_GPIO_Port, &gpio);
+    HAL_UART_Transmit(&huart2, (uint8_t *)stopped, sizeof(stopped)-1U, 1000U);
+    for (;;) { HAL_Delay(1000U); }
+}
+#endif
+
 /* Isolated USB-powered MCU pin diagnostic, compiled only when explicitly
  * selected. This mode never calls machine control/safety startup code and
  * MUST NOT be used with any motor driver or field wiring connected. */
@@ -291,6 +345,9 @@ int main(void)
   MX_TIM2_Init();
   MX_USART2_UART_Init();
   MX_TIM4_Init();
+#if SWEXAI_PCB_LOGIC_PWM_DIAGNOSTIC
+  pcb_logic_pwm_diagnostic(); /* Never returns: no application or motor tasks. */
+#endif
 #if SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC
   isolated_pb3_pwm_diagnostic(); /* Never returns; excludes normal application. */
 #endif
