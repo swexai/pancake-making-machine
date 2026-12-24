@@ -110,7 +110,7 @@ static void isolated_pb3_pwm_diagnostic(void)
     static const char intro[] =
         "\r\nISOLATED PB3 PWM BENCH BUILD -- USB MCU ONLY\r\n"
         "Disconnect ALL external PB3 / TB6600 / field wiring.\r\n"
-        "Type B to emit 100 Hz, 50% PWM for 10 seconds (once).\r\n";
+        "Type B for PWM (10 s), or G for PB3 GPIO HIGH (30 s); once per reset.\r\n";
     static const char running[] = "PB3 PWM START 100 Hz, 50% duty, 10 seconds.\r\n";
     static const char stopped[] = "PB3 PWM STOPPED. Reset to repeat.\r\n";
     uint8_t command = 0U;
@@ -125,8 +125,29 @@ static void isolated_pb3_pwm_diagnostic(void)
 
     /* Unlike normal MTEST, this explicit USB-only diagnostic does not
      * depend on an energized field E-stop input. No motor can be connected. */
-    while (command != (uint8_t)'B') {
+    while (command != (uint8_t)'B' && command != (uint8_t)'G') {
         (void)HAL_UART_Receive(&huart2, &command, 1U, 100U);
+    }
+
+    if (command == (uint8_t)'G') {
+        /* Direct pin drive checks probe location and GPIO without TIM2.
+         * All external PB3 / field / driver wiring MUST be disconnected. */
+        GPIO_InitTypeDef gpio_test = {0};
+        (void)HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_2);
+        HAL_GPIO_WritePin(THETA_STEP_GPIO_Port, THETA_STEP_Pin, GPIO_PIN_RESET);
+        gpio_test.Pin = THETA_STEP_Pin;
+        gpio_test.Mode = GPIO_MODE_OUTPUT_PP;
+        gpio_test.Pull = GPIO_NOPULL;
+        gpio_test.Speed = GPIO_SPEED_FREQ_LOW;
+        HAL_GPIO_Init(THETA_STEP_GPIO_Port, &gpio_test);
+        HAL_GPIO_WritePin(THETA_STEP_GPIO_Port, THETA_STEP_Pin, GPIO_PIN_SET);
+        static const char gpio_high[] = "PB3 GPIO HIGH for 30 seconds: expect ~3.3V.\r\n";
+        HAL_UART_Transmit(&huart2, (uint8_t *)gpio_high, sizeof(gpio_high)-1U, 1000U);
+        HAL_Delay(30000U);
+        HAL_GPIO_WritePin(THETA_STEP_GPIO_Port, THETA_STEP_Pin, GPIO_PIN_RESET);
+        static const char gpio_low[] = "PB3 GPIO LOW. Reset to repeat.\r\n";
+        HAL_UART_Transmit(&huart2, (uint8_t *)gpio_low, sizeof(gpio_low)-1U, 1000U);
+        for (;;) { HAL_Delay(1000U); }
     }
 
     /* TIM2 clock 16 MHz, PSC=15 => counter clock 1 MHz. */
