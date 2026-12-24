@@ -362,7 +362,18 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
             uart_printf("BENCH MTEST: PB3 100 Hz, 50%% duty; "
                         "10 s max. MOTOR 24 V OFF.\r\n");
         } else {
-            uart_printf("BENCH MTEST: refused (safety fault or timer error).\r\n");
+            /* Report the blocking condition without clearing or bypassing the
+             * physical E-stop latch. No STEP output is generated. */
+            if (!safety_all_systems_ok() ||
+                g_system_state.current_mode == MODE_ESTOP) {
+                uart_printf("BENCH MTEST: BLOCKED; faults=0x%08lX, PA0=%u, mode=%u. "
+                            "E-stop remains latched; motor power OFF.\r\n",
+                            (unsigned long)safety_get_fault_flags(),
+                            (unsigned int)(HAL_GPIO_ReadPin(ESTOP_GPIO_Port, ESTOP_Pin) == GPIO_PIN_SET),
+                            (unsigned int)g_system_state.current_mode);
+            } else {
+                uart_printf("BENCH MTEST: FAILED to start TIM2_CH2 PWM.\r\n");
+            }
         }
 #else
     /* Motor testing is intentionally unavailable in the default build.
