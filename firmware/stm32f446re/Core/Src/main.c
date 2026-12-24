@@ -101,6 +101,62 @@ static void run_boot_motion_spin_test(uint32_t hold_ms, float rpm);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* Isolated USB-powered MCU pin diagnostic, compiled only when explicitly
+ * selected. This mode never calls machine control/safety startup code and
+ * MUST NOT be used with any motor driver or field wiring connected. */
+#if SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC
+static void isolated_pb3_pwm_diagnostic(void)
+{
+    static const char intro[] =
+        "\r\nISOLATED PB3 PWM BENCH BUILD -- USB MCU ONLY\r\n"
+        "Disconnect ALL external PB3 / TB6600 / field wiring.\r\n"
+        "Type B to emit 100 Hz, 50% PWM for 10 seconds (once).\r\n";
+    static const char running[] = "PB3 PWM START 100 Hz, 50% duty, 10 seconds.\r\n";
+    static const char stopped[] = "PB3 PWM STOPPED. Reset to repeat.\r\n";
+    uint8_t command = 0U;
+
+    HAL_GPIO_WritePin(THETA_DIR_GPIO_Port, THETA_DIR_Pin, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(THETA_EN_GPIO_Port, THETA_EN_Pin, GPIO_PIN_RESET);
+    HAL_UART_Transmit(&huart2, (uint8_t *)intro, sizeof(intro)-1U, 1000U);
+
+    /* Unlike normal MTEST, this explicit USB-only diagnostic does not
+     * depend on an energized field E-stop input. No motor can be connected. */
+    while (command != (uint8_t)'B') {
+        (void)HAL_UART_Receive(&huart2, &command, 1U, 100U);
+    }
+
+    /* TIM2 clock 16 MHz, PSC=15 => counter clock 1 MHz. */
+    (void)HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_2);
+    __HAL_TIM_SET_PRESCALER(&htim2, 15U);
+    __HAL_TIM_SET_AUTORELOAD(&htim2, 9999U);
+    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, 5000U);
+    __HAL_TIM_SET_COUNTER(&htim2, 0U);
+    htim2.Instance->EGR = TIM_EGR_UG;
+    __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);
+
+    GPIO_InitTypeDef gpio = {0};
+    gpio.Pin = THETA_STEP_Pin;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Pull = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    gpio.Alternate = GPIO_AF1_TIM2;
+    HAL_GPIO_Init(THETA_STEP_GPIO_Port, &gpio);
+    if (HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_2) == HAL_OK) {
+        HAL_UART_Transmit(&huart2, (uint8_t *)running, sizeof(running)-1U, 1000U);
+        HAL_Delay(10000U);
+    }
+    (void)HAL_TIM_PWM_Stop(&htim2, TIM_CHANNEL_2);
+    HAL_GPIO_WritePin(THETA_STEP_GPIO_Port, THETA_STEP_Pin, GPIO_PIN_RESET);
+    gpio.Mode = GPIO_MODE_OUTPUT_PP;
+    gpio.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(THETA_STEP_GPIO_Port, &gpio);
+    HAL_UART_Transmit(&huart2, (uint8_t *)stopped, sizeof(stopped)-1U, 1000U);
+
+    for (;;) { HAL_Delay(1000U); }
+}
+#endif
+
+
 
 /**
  * @brief Get current time in microseconds
@@ -210,6 +266,9 @@ int main(void)
   MX_TIM2_Init();
   MX_USART2_UART_Init();
   MX_TIM4_Init();
+#if SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC
+  isolated_pb3_pwm_diagnostic(); /* Never returns; excludes normal application. */
+#endif
   /* USER CODE BEGIN 2 */
 
   char buffer[128];
