@@ -165,6 +165,14 @@ Optional.
 
 The firmware determines whether Axis B is used.
 
+### Motor selection by product variant (decision 2026-12-25)
+
+- **Bench commissioning (currently):** retain the purchased STEPPERONLINE NEMA23 23HS32-4004S with the TB6600; motor power remains **OFF** until safety commissioning gates are met.
+- **Standalone/home-use V1:** evaluate a smaller NEMA17 motor, with 17HS19-2004S1 as an **unapproved candidate**. Selection requires arm/hose load, speed–torque, and thermal validation.
+- **Industrial V2:** reserve the existing NEMA23 as a development candidate; motor sizing to be validated for industrial loads.
+
+See [Motor Sizing Analysis](motion/motor_selection_standalone_vs_industrial.md) and [ADR-004](adr/ADR-004.md).
+
 ---
 
 # 7. MCU Interface
