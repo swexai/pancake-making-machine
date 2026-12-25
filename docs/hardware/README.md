@@ -1,5 +1,12 @@
 # Hardware Documentation
 
+## Electrical Components Reference
+
+For an explanation of the **function, current project role, purchasing status, and verification limits** of the Mean Well supply, fuses, switches, relay candidates, STM32, PC817, ULN2803, MAX31865, TB6600, motor options, and future heater safety equipment, see [Electrical Components and Their Purpose](electrical_components_and_purpose.md).
+
+The reference distinguishes **owned/installed**, **proposed**, **future**, and **unresolved BOM discrepancies**; it is not an approved product BOM.
+
+
 ## KiCad Footprint Assignments
 
 These assignments apply to the schematic sheets connected from
