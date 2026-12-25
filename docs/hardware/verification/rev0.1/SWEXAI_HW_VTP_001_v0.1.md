@@ -72,3 +72,17 @@ This addendum expands the plan without retroactively changing the original 2026-
 8. E-stop button receipt alone is not acceptance; document contact ratings, NC contact release/press readings, safe power-removal architecture, fail-safe logic, and independent validation before any powered motion authorization.
 
 **Release gate remains closed** until physical protection, all required I/O, powered motion safe stop, sensor faults, and machine validation have been completed and reviewed.
+
+
+## 10. Pre-safety-commissioning motor-control verification extension (recorded 2026-12-25)
+
+Document the operator's completed 8.17D bench checks in the VTL/VVR addenda. Before powering the motor, apply the following controlled gates; no electrical continuity measurement alone qualifies them:
+
+1. Record assembled electrical configuration and actual source protections independently for TB6600 24 V, PCB `J_24V_INPUT1` 24 V field, PCB 5 V control and STM32 USB. Verify fuse DC breaking rating *and* coordination with source, conductor/connector rating, branch protection and manual-switch suitability for driver inrush.
+2. Review and verify an independent hardware stopping/energy-isolation architecture appropriate to the bench risk; confirm ratings, means of actuation, contact behavior, reset/restart prevention and physical motor restraint. Do not equate an NC contact wired to PC817/PA0 with a hardware motor-power stop.
+3. Verify E-stop NC contact continuity open/closed *and*, separately under a reviewed protected field-power setup, switched 24 V at J2, PC817 logic transfer to PA0, loss-of-power/broken-wire behavior and latched firmware fault recovery. Do not bypass `FAULT_ESTOP` to make the motor move.
+4. Verify TB6600 actual optocoupler PUL/DIR/ENA input currents, voltage margins and pulse timing under controlled powered input conditions, then actual ENA enable/disable behavior; vendor/clone polarity cannot be assumed from connector labels.
+5. For first authorized low-speed rotation, secure the motor, isolate mechanical drive, verify correct motor current setting and independent stop before applying driver power. Log motion, commanded/actual response, unintended motion, current and heating, and independent stop/restart results.
+6. Mark tests blocked or pending until completed. Prior **OL** resistance readings are limited to basic no-short checks; no galvanic isolation rating or dielectric withstand is established.
+
+**Status at this addendum:** all six J12_1-to-TB6600 signal connections continuity-checked; STM32 startup and E-stop-latched state observed; TB6600 motor power OFF and zero actual motor rotations. Release remains **NOT APPROVED**.
