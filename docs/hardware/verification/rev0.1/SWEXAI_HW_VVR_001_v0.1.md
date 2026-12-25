@@ -140,3 +140,42 @@ Prepared from operator-reported data; independent review and sign-off pending.
 
 ## 8A. Change log addendum
 2026-12-20 — Recorded MAX31865 U11 3.29 V supply, corrected CS idle state, four SPI continuity PASS results, successful Mode 1 / prescaler-256 RTDTEST read/write/restore, unresolved PT100 and safety work, and TIM4 GitHub-versus-local discrepancy. Prior report sections retained as historical baseline.
+
+
+## 3C. Bench motor-control and E-stop monitoring preparation — recorded 2026-12-25
+
+**Scope and evidence.** Consolidated from operator-reported commissioning checkpoints completed after the 2026-12-20 addendum, through step 8.17D-365. Individual measurement timestamps, meter calibration, photographs, and independent sign-off are not available in the repository. This section documents *bench electrical checks*, not energized driver or motor acceptance. Except for STM32 USB-only firmware/logic diagnostics, Mean Well motor supply remained unpowered. The PCB 24 V field E-stop supply was **not energized** in this sequence.
+
+### Controller-to-ULN2803-to-TB6600 electrical diagnostics
+
+| ID | Checkpoint / observation | Status and limits |
+|---|---|---|
+| MOT-016 | STM32 PB3 / TIM2_CH2 100 Hz, 50% PWM measured **1.64 V DMM average**, GPIO HIGH **3.29 V** | PASS for reported signal-level bench diagnostic only; not oscilloscope timing verification |
+| MOT-017 | PCB U10 ULN2803 STEP sink: PUL− idle **4.77 V**, asserted **0.60 V**, dynamic **2.69 V average** at 100 Hz/50%; +5 V via 4.7 kΩ pull-up | PASS for logic-only bench conditions; TB6600 physically disconnected during dynamic diagnostic |
+| MOT-018 | PCB DIR sink: idle **4.77 V**, asserted **0.63 V**, following rework of an identified open/poor PCB solder joint | PASS after repair for bench levels/continuity; repair rework and lot traceability to document |
+| MOT-019 | PCB ENA ULN2803 output previously switched to approximately **0.6–0.74 V** asserted and approximately **4.77 V** released | PASS for electrical output switching only; actual TB6600 enable polarity/behavior **NOT VERIFIED** |
+| MOT-020 | J12_1 ↔ TB6600 control: PUL+/- (pins 1/2), DIR+/- (pins 3/4), ENA+/- (pins 5/6); operator reported continuity PASS for all six; PUL−↔DIR− = **OL** | PASS for wiring continuity and preliminary no-direct-short checks |
+| MOT-021 | With all power disconnected: PUL−↔DC− = **OL**; DIR−↔DC− = **OL**; ENA−↔DC− = **OL** | PASS only as basic DMM no-low-resistance checks; **not** dielectric/galvanic isolation certification |
+| MOT-022 | Motor phase wiring A+ black/A− green, B+ red/B− blue; STEPPERONLINE 23HS32-4004S label **4.0 A/phase**, **2.4 N·m**; TB6600 switch SW2/SW5 ON and others OFF recorded as **1/8 (1600 pulses/rev), 3.0 A (3.2 A peak on displayed table)** | Configuration/identification recorded; full-current torque and thermal qualification unperformed |
+| MOT-023 | Mean Well HDR-150-24 → 10 A / 32 VDC Littelfuse ATO fuse / holder → Würth 471006268142 manual switch → TB6600 DC+; DC− return; switch OFF **OL**, ON **0.03 Ω**; TB6600 DC+↔DC− **OL**; polarity/branch continuity PASS | PASS for unpowered wiring checks only. Fuse/source fault coordination and switch capacitive-inrush suitability **not qualified**; switch **not** a safety E-stop |
+| MOT-024 | STM32 reported boot banner **“Welcome to YASMIN – Injera Machine Control v1.0”**; diagnostic compile settings confirmed by operator: `SWEXAI_STEP_COMMISSIONING=1`, `SWEXAI_MOTOR_TEST_ENABLED=0`, `SWEXAI_PCB_LOGIC_PWM_DIAGNOSTIC=0`, `SWEXAI_ISOLATED_PB3_PWM_DIAGNOSTIC=0`, `SIMULATION_MODE=1` | PASS for observed serial startup; firmware build/version hash and production configuration qualification outstanding |
+| MOT-025 | TB6600 driver power **OFF** at latest checkpoint; **no energized motor rotation performed** | **BLOCKED** pending appropriate hardware stopping, E-stop input commissioning, loaded TB6600 optocoupler/current/timing test and release approval |
+
+### E-stop monitoring wiring (not safety-system validation)
+
+| ID | Checkpoint / observation | Status and limits |
+|---|---|---|
+| SAFE-003 | E-stop monitoring NC contact: released **continuity**, pressed **OL** | PASS for contact mechanical/electrical continuity response only; contact block part/rating not documented |
+| SAFE-004 | NC output → J2 pin 1 **continuity**; J2 pin 2 ↔ J_24V_INPUT1 pin 2 `GND_FIELD` **continuity** | PASS for operator-reported wiring continuity |
+| SAFE-005 | Unpowered J2 pin 1 ↔ J2 pin 2 **6.2 kΩ** with NC contact released | PASS as preliminary no-direct-short check only; not PC817 input functional proof |
+| SAFE-006 | Mean Well −V ↔ J_24V_INPUT1 pin 2 **continuity**; Mean Well +V ↔ J_24V_INPUT1 pin 1 **continuity** | PASS for unpowered conductor continuity; no assertion of powered input or complete branch protection qualification |
+| SAFE-007 | STM32 debugger `g_fault_status.fault_flags = 1`; reported `FAULT_ESTOP` remains latched while 24 V E-stop field supply is unpowered | PASS for observed firmware blocking response; actual switch press/release-to-PA0 electrical function **PENDING** |
+| SAFE-008 | Independent hardware emergency motor-power stopping arrangement, safe reset/restart and contactor/safety controller review | **NOT INSTALLED / NOT VALIDATED**. Firmware monitoring and Würth manual switch do not substitute for validated hardware stopping |
+
+**Power-domain clarification:** `J_24V_INPUT1` pin 1 = `+24V_IN`, pin 2 = `GND_FIELD` for the PCB field circuits; it is not the TB6600 DC+ supply connector. `J2` receives the switched E-stop field signal for PC817/PA0 monitoring. Neither path was powered in the final checks. The external TB6600 24 V circuit was wired but was **OFF** throughout this checkpoint sequence.
+
+**Unresolved power-protection record:** Onboard F1 was earlier identified as a 500 mA fuse without documented DC interruption qualification. An external 10 A / 32 VDC ATO fuse and holder were assembled for the **TB6600 branch**, but their coordination with the Mean Well current limit is not established. Separate protection/rating and present wiring state for the **PCB field 24 V branch** remain to be documented; earlier tests of +24V_PROTECTED conduction are not proof of fault protection.
+
+**Mandatory hold points before powered motor commissioning:** independent and suitable hardware stopping/isolation design validated for the bench hazard; verified input/motor-power protection; secure mechanical mounting and wiring; E-stop field circuit powered and checked for expected PA0 behavior under a controlled procedure; existing `FAULT_ESTOP` resolved by the intended safety circuit rather than a firmware bypass; controlled TB6600 enable polarity, input currents/pulse timing and motor current/thermal tests. No TB6600 energization, motor movement, or safety sign-off is claimed by this addendum.
+
+**Disposition remains: NOT APPROVED.** Detailed E-stop/safety commissioning is deferred to the next session at the operator's request.
