@@ -254,6 +254,8 @@ Safety functions include:
 
 Hardware safety shall always have priority over software.
 
+**Variant-specific interpretation (2026-12-25):** The standalone/home-use V1 and future industrial V2 use a common control architecture, but their independent protective hardware is selected by a documented, product-specific hazard assessment. A two-channel industrial safety controller and contactor is **not automatically required** for V1; the appropriate DC-rated independent motor-power stopping arrangement, mechanical guarding, deliberate restart, and independent heater overtemperature cutout remain to be designed and verified. Firmware/PC817 E-stop monitoring alone is not a hardware safety stop. See [Safety Architecture Analysis](safety/standalone_safety_architecture.md) and [ADR-003](adr/ADR-003.md). **No powered motor/heater commissioning is authorized by this decision.**
+
 ---
 
 # 11. Scalability
