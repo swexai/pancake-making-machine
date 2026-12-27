@@ -12,6 +12,8 @@ This guide answers **what each electrical component is, why the machine needs it
 
 The repository's historical [POC BOM](../specs/POC_HARDWARE_BOM.md) contains early concepts (including a batter pump and direct NEMA23 V1 motor). The **current architecture supersedes those concepts** for standalone V1: *gravity-fed batter, no pump in V1*, and a **smaller NEMA17 under evaluation for V1 production**; the acquired NEMA23 remains the **bench commissioning motor**. See [ADR-004](../adr/ADR-004.md).
 
+**Current bench wiring reference (2026-12-27):** See [SWEXAI-BC V0.1 — Bench commissioning reference schematics](bench_commissioning_reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
+
 ## 2. Functional electrical architecture
 
 ```text
