@@ -125,3 +125,7 @@ Purpose: verify electrical state changes of each main and auxiliary pole, not me
 | 21–22 | Continuity | OL | Continuity |
 
 Report all actual states and any abnormal behavior. Stop for unexpected states, chatter or CC operation. Basic dry-contact transfer only; no contact-load rating, switching time, fault detection, DC inrush or safety approval. No motor power.
+
+### BC-P06B diagnostic hold (2026-12-29)
+
+Reported 3L2–4T2 energized reading 256/no beep is a failed preliminary criterion, not proof of device defect. With all contact terminals isolated, output off and absence of voltage verified, check meter mode/units, shorted-lead baseline and secure clip contact at correct terminals. If safe isolation and clips are available, repeat comparative resistance measurements on 1L1–2T1 and 3L2–4T2 using coil-only power, switching off before moving clips or changing mode. Record exact units and readings. Do not open, abrade or modify contacts. [Schneider FAQ FA344240](https://www.se.com/us/en/faqs/FA344240/) recommends load testing rather than digital-meter acceptance of contactors; revise final acceptance procedure using manufacturer/supplier guidance. No improvised mains or driver load tests. Keep K1 integration on hold until discrepancy and appropriate contact verification are resolved.
