@@ -1,10 +1,29 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.1 | **Date:** 2026-12-27  
+**Document:** SWEXAI-BC V0.2 | **Date:** 2026-12-28  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
 This is the single reference for external bench wiring. Circuit A and Circuit B use the same PSU1 and the same physical K1. Circuit C (STM32/interface PCB/driver signals and E-stop monitoring) will be documented separately. The agreed bench routing concept adds six internal X8 signal disconnect terminals; see [bench setup Rev 0.3](bench_setup.md#x8--internal-signal-disconnecttest-interface). X8 is not a safety disconnect and does not change A/B. No PCB layout or firmware change is implied.
+
+## Procurement update — 2026-12-28
+
+Operator confirms purchase of Schneider Electric LC1D12BL (K1) and possession of ZB5AA3 + ZB5AZ101 (S3). These are the acquired hardware baseline, **not approved for powered motor use**. Physical labels, condition and terminal assignments must be checked before assembly.
+
+K1 is a TeSys Deca contactor with a 24 V DC low-consumption coil, three NO main poles, one NO and one NC auxiliary contact, and integrated bidirectional peak-limiting diode suppression. No external D1 or relay socket is planned. S3 is equivalent to the complete XB5AA31: 22 mm green momentary head and one NO contact (13–14).
+
+| Device | Terminal markings | Proposed allocation |
+|---|---|---|
+| K1 | A1 / A2 | Coil; confirm polarity on actual unit |
+| K1 | 1L1 / 2T1 | Candidate main pole in Circuit A only; DC contact configuration not approved |
+| K1 | 3L2 / 4T2, 5L3 / 6T3 | Other main poles; final allocation depends on manufacturer DC switching guidance |
+| K1 | 13 / 14 | NO auxiliary holding contact in Circuit B |
+| K1 | 21 / 22 | NC mirror auxiliary contact; reserved for potential feedback; not wired in this baseline |
+| S3 | 13 / 14 | Momentary NO reset contact |
+
+Manufacturer references: [LC1D12BL specifications](https://shop.se.com/pro/ae/en/product/lc1d12bl-contactor-tesys-deca-3p-3no-ac-3-3e-440v-12a-24v-dc-low-consumption-coil-screw-clamp-terminals/), [TeSys D auxiliary terminal numbering](https://www.se.com/us/en/faqs/FA112430/), [coil terminal marking and polarity](https://www.se.com/us/en/faqs/FA121938/), [XB5 component assembly catalogue](https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17719_MAIN%20%28bookmap%29_0000052086.xml/%24/_17719042_51082), [ZB5AZ101](https://www.se.com/uk/en/product/ZB5AZ101/single-contact-block-with-body-fixing-collar-plastic-screw-clamp-terminal1-no/).
+
+The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain applicable DC breaking/making and inrush guidance and determine whether a different pole arrangement or device is needed. The built-in NC mirror contact does not create monitored feedback by itself. Existing stop/restart limitations remain. The following A/B drawings retain the proposed topology for documentation and disconnected-driver evaluation only.
 
 ## A — Motor power and protection
 
@@ -16,7 +35,7 @@ This is the single reference for external bench wiring. Circuit A and Circuit B 
                     |                 |
                 [S1 ON/OFF]           |
                     |                 |
-                [K1 Main NO]          |
+                [K1 Main NO]*          |
                     |                 |
              +------|-----------------|------+
              |      V+                V-     |
@@ -35,15 +54,15 @@ This is the single reference for external bench wiring. Circuit A and Circuit B 
 |---|---|---|
 | W01 | PSU1 +V | F1 input |
 | W02 | F1 output | S1 input |
-| W03 | S1 output | K1 Main COM/input |
-| W04 | K1 Main NO/output | DRV1 V+ |
+| W03 | S1 output | K1 main input (1L1 candidate) |
+| W04 | K1 main output (2T1 candidate) | DRV1 V+ |
 | W05 | PSU1 -V | DRV1 V- |
 | W06 | DRV1 A+ | M1 black |
 | W07 | DRV1 A- | M1 green |
 | W08 | DRV1 B+ | M1 red |
 | W09 | DRV1 B- | M1 blue |
 
-K1 Main is mandatory in this proposed topology; do not bypass it. F1 protects the branch wiring, S1 provides routine manual switching, and K1 provides hardware-controlled power interruption. Both S1 and K1 Main must be closed for the driver to receive supply power. S1 is not a qualified safety isolator.
+*Main pole shown conceptually; final DC configuration is pending qualification. K1 Main is mandatory in this proposed topology; do not bypass it. F1 protects the branch wiring, S1 provides routine manual switching, and K1 provides hardware-controlled power interruption. Both S1 and K1 Main must be closed for the driver to receive supply power. S1 is not a qualified safety isolator.
 
 ## B — Emergency stop and relay control
 
@@ -56,14 +75,14 @@ K1 Main is mandatory in this proposed topology; do not bypass it. F1 protects th
                            |
                  +---------+---------+
                  |                   |
-            [S3 RESET NO]       [K1 AUX NO]
+            [S3 13-14 NO]       [K1 13-14 NO]
                  |                   |
                  +---------+---------+
                            |
                            +----------------+
                            |                |
                           A1                |
-                     [K1 Coil]       [D1 suppressor]
+                     [K1 Coil]       [D1 internal]
                        24 V DC              |
                           A2                |
                            |                |
@@ -72,21 +91,21 @@ K1 Main is mandatory in this proposed topology; do not bypass it. F1 protects th
                      PSU1 -V (0 V)
 ```
 
-All solid lines represent electrical connections. K1 Main, K1 AUX and K1 Coil are parts of **one physical relay**. RESET is a momentary normally open pushbutton; K1 AUX is its normally open self-holding contact. S2 uses one normally closed contact; the second NC contact of the reported LA38 is allocated to Circuit C monitoring, pending separate verification. Do not join the independent Korad/PCB field supply to PSU1 through the E-stop contacts.
+All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D1 are parts of **one physical contactor**. D1 is shown functionally across the coil, not as external wiring. RESET is a momentary normally open pushbutton; K1 AUX is its normally open self-holding contact. S2 uses one normally closed contact; the second NC contact of the reported LA38 is allocated to Circuit C monitoring, pending separate verification. Do not join the independent Korad/PCB field supply to PSU1 through the E-stop contacts.
 
 | Wire | From | To |
 |---|---|---|
 | W10 | PSU1 +V | F2 input |
 | W11 | F2 output | S2 NC input |
-| W12 | S2 NC output | S3 NO input |
-| W13 | S2 NC output | K1 AUX NO input |
-| W14 | S3 NO output | K1 A1 |
-| W15 | K1 AUX NO output | K1 A1 |
+| W12 | S2 NC output | S3:13 |
+| W13 | S2 NC output | K1:13 |
+| W14 | S3:14 | K1:A1 |
+| W15 | K1:14 | K1:A1 |
 | W16 | K1 A2 | PSU1 -V |
-| W17 | K1 A1 | D1 terminal 1 |
-| W18 | K1 A2 | D1 terminal 2 |
+| W17 | Retired | D1 integrated; no external wire |
+| W18 | Retired | D1 integrated; no external wire |
 
-Terminal numbers and D1 polarity depend on the selected relay and suppressor. Confirm manufacturer wiring before assembly.
+Verify all physical terminal labels, coil polarity and manufacturer installation instructions before assembly. W17/W18 are retained as retired identifiers for traceability. Do not add a separate suppressor to K1 without an engineering review.
 
 ## A+B — Combined reference
 
@@ -109,7 +128,7 @@ Terminal numbers and D1 polarity depend on the selected relay and suppressor. Co
                |                         |
                |                         +-------+
                |                         |       |
-           TB6600 V+                  K1 Coil   D1
+           TB6600 V+                  K1 Coil   D1*
            TB6600 V-                     |       |
                |                         +-------+
                |                         |
@@ -118,18 +137,20 @@ Terminal numbers and D1 polarity depend on the selected relay and suppressor. Co
                          PSU1 -V
 ```
 
+*D1 is internal to K1; no separate wiring.*
+
 ## Component baseline and qualification
 
 | Ref | Item | Status / requirement |
 |---|---|---|
 | PSU1 | Mean Well HDR-150-24, nominal 24 V / 6.25 A | Existing; DC fault-current coordination required |
-| F1 / FH1 | Motor fuse and holder | Existing reported 10 A / 32 V DC Littelfuse 0287010.PXCN and 0FHA0002ZXJ holder; 5 A DC fuse is a **provisional candidate**, not an approved replacement |
+| F1 / FH1 | Motor fuse and holder | Existing reported 10 A / 32 V DC Littelfuse 0287010.PXCN and 0FHA0002ZXJ holder; 5 A DC fuse Littelfuse 0287005.PXCN is a **provisional candidate**, not an approved replacement; purchase not confirmed |
 | S1 | Würth 471006268142 manual rocker | Existing; reported 28 V DC / 10 A resistive; verify capacitive inrush and DC switching |
-| K1 | 24 V DC coil, one NO power contact and one NO holding contact | No approved model; qualify actual driver inrush, DC interruption, contact failure and auxiliary rating |
-| F2 / FH2 | Independent control fuse and holder | 1 A DC-rated provisional candidate; select using coil current, wire rating and PSU fault response |
+| K1 | Schneider LC1D12BL, 24 V DC coil, 3 NO main, 1 NO + 1 NC aux | Purchased, operator-reported; qualify actual driver inrush, DC interruption, contact arrangement, contact failure and auxiliary rating |
+| F2 / FH2 | Independent control fuse and holder | Littelfuse 0287001.PXCN 1 A DC-rated provisional candidate; FH2 0FHA0002ZXJ candidate; purchase not confirmed; select using coil current, wire rating and PSU fault response |
 | S2 | CNAOM LA38, reported two NC contacts | Existing; verify positive-opening contact and DC control-load rating |
-| S3 | Momentary 1 NO reset button | Schneider XB5AA31 candidate; purchase not confirmed |
-| D1 | Relay coil suppression | TBD; match coil, polarity and release time |
+| S3 | Schneider ZB5AA3 + ZB5AZ101 (XB5AA31 equivalent), momentary 1 NO | Owned, operator-reported; verify assembly, contact and DC control-load rating |
+| D1 | Integrated bidirectional diode suppression in LC1D12BL | No separate component purchase; verify actual coil release time and stopping behavior |
 | DRV1 | TB6600 | Existing; driver input inrush and ENA polarity not fully qualified |
 | M1 | STEPPERONLINE 23HS32-4004S NEMA23 | Existing bench motor only; not production motor selection |
 | Wiring | Motor branch 1.5 mm²; control branch 0.75 mm² copper | Motor size reported existing; control size proposed; validate both and terminations |

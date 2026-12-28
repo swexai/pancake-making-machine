@@ -14,7 +14,7 @@
 </defs>
 <rect width="1160" height="780" fill="#fff"/>
 <text x="40" y="39" class="title">SWEXAI | Bench commissioning cabinet</text>
-<text x="40" y="61" class="sub">GENERAL ARRANGEMENT • SWEXAI-BC-GA-001 • Rev 0.2 • CONCEPT / NOT FOR FABRICATION</text>
+<text x="40" y="61" class="sub">GENERAL ARRANGEMENT • SWEXAI-BC-GA-001 • Rev 0.3 • CONCEPT / NOT FOR FABRICATION</text>
 <path d="M40 77H1120" stroke="#b8c5ce"/>
 <text x="75" y="107" class="head">01 / INTERNAL BACKPLATE — FRONT VIEW</text>
 <text x="675" y="107" class="head">02 / CLOSED DOOR — FRONT VIEW</text>
@@ -32,8 +32,8 @@
 <text x="345" y="328" class="label" fill="#35618b">C · CONTROL ELECTRONICS</text>
 <rect x="112" y="231" width="176" height="12" class="rail"/><rect x="342" y="231" width="196" height="12" class="rail"/>
 <rect x="121" y="212" width="51" height="49" class="box" fill="#fff"/><text x="146" y="231" text-anchor="middle" class="label">F1</text><text x="146" y="246" text-anchor="middle" class="small">Fuse*</text>
-<rect x="188" y="209" width="91" height="56" class="box" fill="#e0e6ea"/><text x="233" y="228" text-anchor="middle" class="label">K1</text><text x="233" y="242" text-anchor="middle" class="small">Main / AUX / coil</text><text x="233" y="255" text-anchor="middle" class="small">One relay only</text>
-<rect x="286" y="217" width="23" height="35" rx="3" fill="#eaf3e7" stroke="#88a887"/><text x="298" y="231" class="small" text-anchor="middle">D1</text><text x="298" y="242" font-size="8" text-anchor="middle">*</text>
+<rect x="188" y="209" width="91" height="56" class="box" fill="#e0e6ea"/><text x="233" y="228" text-anchor="middle" class="label">K1</text><text x="233" y="242" text-anchor="middle" class="small">Main / AUX / coil</text><text x="233" y="255" text-anchor="middle" class="small">One contactor</text>
+<text x="233" y="277" text-anchor="middle" class="small">LC1D12BL · D1 internal</text>
 <rect x="351" y="212" width="55" height="49" class="box" fill="#fff"/><text x="378" y="231" text-anchor="middle" class="label">F2</text><text x="378" y="246" text-anchor="middle" class="small">Fuse</text>
 <rect x="420" y="212" width="108" height="49" rx="4" fill="none" stroke="#88a887" stroke-dasharray="4 3"/><text x="474" y="232" text-anchor="middle" class="small">Spare / control</text><text x="474" y="245" text-anchor="middle" class="small">connections</text>
 <rect x="120" y="283" width="160" height="112" rx="5" fill="#34495b" stroke="#20384b"/>
@@ -69,7 +69,7 @@
 <text x="675" y="529" class="head">03 / SIDE PROFILE</text>
 <rect x="675" y="543" width="200" height="62" rx="4" fill="#edf2f6" stroke="#607585"/><path d="M689 550V598" stroke="#607585" stroke-width="3"/><text x="775" y="578" text-anchor="middle" class="small">Depth envelope</text>
 <path d="M675 610V627 M875 610V627" class="line"/><path d="M675 622H875" class="dim"/><text x="775" y="639" text-anchor="middle" class="label">200 mm nominal</text>
-<text x="899" y="550" class="note">*F1 existing inline holder: secure</text><text x="899" y="566" class="note">to plate; rail adapter optional.</text><text x="899" y="586" class="note">*D1 mounted at K1 coil,</text><text x="899" y="602" class="note">actual suppressor TBD.</text>
+<text x="899" y="550" class="note">*F1 existing inline holder: secure</text><text x="899" y="566" class="note">to plate; rail adapter optional.</text><text x="899" y="586" class="note">D1 integrated in LC1D12BL;</text><text x="899" y="602" class="note">no separate suppressor/socket.</text>
 <!-- notes + drawing title block -->
 <rect x="40" y="652" width="1080" height="80" rx="4" fill="#f3f6f8" stroke="#b8c5ce"/>
 <text x="53" y="670" class="label">EXTERNAL EQUIPMENT</text>

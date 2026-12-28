@@ -50,7 +50,7 @@ Stage 5  Mechanical and thermal integration (separate safety gates)
 | PCB 24 V distribution and 5 V regulation | Initial checks recorded; protection and assembly reconciliation remain open |
 | STEP/DIR/ENA and ULN2803 | Partial electrical diagnostics; loaded compatibility and PWM waveform/configuration open |
 | E-stop NC contact and J2 monitoring | Unpowered evidence recorded; powered transfer and firmware response remain open |
-| A/B independent stopping, fuse/switch/relay, suppression and reset | Proposed; ratings, fault coordination and safe restart unresolved |
+| A/B independent stopping, fuse/switch/relay, suppression and reset | K1 LC1D12BL purchased, S3 assembly owned, integrated D1; ratings, fault coordination and safe restart unresolved (see inventory and schematics) |
 | MAX31865 | SPI register test recorded; real RTD test pending |
 | Powered motor, proximity homing and PT100 | Pending; motor power blocked |
 

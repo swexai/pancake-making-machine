@@ -4,20 +4,20 @@
 
 Target enclosure 500 W × 400 H × 200 D mm (40 L), removable mounting plate, 35 mm DIN rails, slotted ducts, accessible operator controls and spare space ~25–30%. Actual clearance and cooling must be checked before purchase/drilling. Prefer keeping mains PSU in separate properly guarded supply enclosure; Korad and PC external. Main cabinet low voltage only.
 
-**Procurement gate (2026-12-28):** Keep this Rev 0.3 cabinet design as a planning baseline. Defer permanent cabinet, rails, ducts, X1–X8 terminals, glands and harnesses until [roadmap gate P1](roadmap.md#4-gate-p1--basic-system-verification-passed) passes. Obtain any components and secure mounting/guarding needed for safe temporary verification before testing. No change to cabinet drawing revision or safety gates.
+**Procurement gate (2026-12-28):** Keep this Rev 0.3 cabinet design as a planning baseline. Defer permanent cabinet, rails, ducts, X1–X8 terminals, glands and harnesses until [roadmap gate P1](roadmap.md#4-gate-p1--basic-system-verification-passed) passes. Obtain any components and secure mounting/guarding needed for safe temporary verification before testing. Cabinet envelope and safety gates unchanged; drawing Rev 0.3 identifies acquired K1 and integrated D1.
 
 ## Cabinet general arrangement
 
 ![SWEXAI bench cabinet — internal layout, operator door and depth](assets/bench_cabinet_layout.svg)
 
-[Open the full-size engineering drawing (SVG)](assets/bench_cabinet_layout.svg) — **SWEXAI-BC-GA-001, Rev 0.2**, concept only.
+[Open the full-size engineering drawing (SVG)](assets/bench_cabinet_layout.svg) — **SWEXAI-BC-GA-001, Rev 0.3**, concept only.
 
 ### Mechanical layout and mounting
 
 | Area | Proposed arrangement | Mounting / verification |
 |---|---|---|
-| A — Motor power (left) | F1, K1, TB6600 | Secure existing inline F1 or use suitable rail adapter; relay socket/rail TBD; driver fixed to plate per manufacturer cooling instructions |
-| B — Relay control (upper right) | F2, control connections; D1 at K1 | 35 mm rail and separate control wiring; K1 coil/AUX are part of the one relay in A |
+| A — Motor power (left) | F1, K1, TB6600 | Secure existing inline F1 or use suitable rail adapter; LC1D12BL direct rail mounting, no socket; driver fixed to plate per manufacturer cooling instructions |
+| B — Relay control (upper right) | F2, control connections; D1 integrated in K1 | 35 mm rail and separate control wiring; K1 coil/AUX are part of the one relay in A |
 | C — Logic (lower right) | NUCLEO and SWEXAI-CTRL | Insulated standoffs/carriers, USB access and strain relief |
 | Bottom | X1/X3 motor domain on left; X2/X4–X7 field/signals and internal X8 on right | DIN terminal rail, segregated entry, labels and spare terminals; X8 has no cable gland |
 | Door | S1 motor ON/OFF, S2 latching E-stop, S3 momentary RESET | Locate for unobstructed access; verify actual cutouts, contact-block rear clearance and flexible door harness |
@@ -89,7 +89,7 @@ See [ADR-006](adr/ADR-006.md) for the modular cabinet decision and [reference sc
 ```text
 +------------------------------------------------+
 | A: MOTOR POWER      | B: RELAY CONTROL          |
-| F1, K1 (one relay)  | F2, D1 near K1 coil       |
+| F1, K1 (one relay)  | F2, D1 inside K1           |
 | TB6600 on plate     |                           |
 |                     | C: NUCLEO + CTRL PCB      |
 | Separate wiring ducts; power vs signal          |
@@ -100,7 +100,7 @@ Door: S1 MOTOR ON/OFF | S2 E-STOP | S3 RESET
 External: Mean Well (guarded), Korad, PC, NEMA23
 ```
 
-K1 physically mounted once; coil and AUX are Circuit B. D1 mounted close to K1. S1 does not substitute for independent stopping. TB6600 screwed to plate with ventilation, PCB/NUCLEO on standoffs or carrier; verify manufacturer clearances and temperature.
+K1 LC1D12BL physically mounted once; coil and AUX are Circuit B. D1 integrated in K1; no separate suppressor/socket. S3 is ZB5AA3 + ZB5AZ101. See reference schematics and inventory for acquired hardware and qualification status. S1 does not substitute for independent stopping. TB6600 screwed to plate with ventilation, PCB/NUCLEO on standoffs or carrier; verify manufacturer clearances and temperature.
 
 | Terminal | Allocation (proposed) |
 |---|---|
@@ -112,7 +112,7 @@ K1 physically mounted once; coil and AUX are Circuit B. D1 mounted close to K1. 
 | X6/X7 | Reserved |
 | X8 | Six internal PCB-to-driver signal disconnects |
 
-Use labeled W01–W18 from [schematics](reference_schematics.md). Keep separate power domains; separate power and signal ducts. Proposed motor 1.5 mm² and control 0.75 mm²; qualify ampacity, termination and fuse coordination. Wire color conventions internal only; reserve green/yellow for PE. Verify grounding/bonding and guard mains.
+Use labeled W01–W16 (W17/W18 retired) from [schematics](reference_schematics.md). Keep separate power domains; separate power and signal ducts. Proposed motor 1.5 mm² and control 0.75 mm²; qualify ampacity, termination and fuse coordination. Wire color conventions internal only; reserve green/yellow for PE. Verify grounding/bonding and guard mains.
 
 Equipment and procurement: see [inventory](electrical_components_and_purpose.md). Proposed accessories: enclosure, 2–3 rails, duct, terminal blocks/end stops, six X8 disconnects, cable glands, ferrules/crimper, wire labels, standoffs. Existing inline F1 may use secured mounting; do not assume DIN conversion required.
 
