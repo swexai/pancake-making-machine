@@ -86,3 +86,22 @@ Document the operator's completed 8.17D bench checks in the VTL/VVR addenda. Bef
 6. Mark tests blocked or pending until completed. Prior **OL** resistance readings are limited to basic no-short checks; no galvanic isolation rating or dielectric withstand is established.
 
 **Status at this addendum:** all six J12_1-to-TB6600 signal connections continuity-checked; STM32 startup and E-stop-latched state observed; TB6600 motor power OFF and zero actual motor rotations. Release remains **NOT APPROVED**.
+
+## 11. Bench contactor and operator-control prechecks (2026-12-28)
+
+With all sources disconnected and components isolated from wiring, confirm physical labels and DMM continuity function before testing. These are preparatory checks for the A/B reference topology, not a safety qualification.
+
+| ID | Check | Expected |
+|---|---|---|
+| BC-P01 | LC1D12BL identification and labels | Actual model, coil and terminal markings match documentation |
+| BC-P02.1 | K1 de-energized 1L1–2T1 | OL / no continuity |
+| BC-P02.2 | K1 de-energized 3L2–4T2 | OL / no continuity |
+| BC-P02.3 | K1 de-energized 5L3–6T3 | OL / no continuity |
+| BC-P03.1 | K1 de-energized 13–14 (NO auxiliary) | OL / no continuity |
+| BC-P03.2 | K1 de-energized 21–22 (NC auxiliary) | Continuity |
+| BC-P04 | S3 13–14 | Released OL; pressed continuity; released again OL |
+| BC-P05 | Each S2 NC block independently | Released continuity; latched pressed OL; mechanically released continuity |
+| BC-P06 | Standalone K1 coil test | Separate reviewed procedure, protected current-limited supply and no driver connected; expected actuation/release; measure contact state only with meter circuit electrically isolated from power |
+| BC-P07 | A/B wiring inspection | Unpowered continuity and configuration review before disconnected-driver tests BC-B01…B11 |
+
+Confirm actual contact-block markings before testing. Motor power remains OFF. Known design limitations in reference schematics require resolution before motion authorization.

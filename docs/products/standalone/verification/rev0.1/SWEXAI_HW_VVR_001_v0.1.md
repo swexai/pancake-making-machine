@@ -179,3 +179,17 @@ Prepared from operator-reported data; independent review and sign-off pending.
 **Mandatory hold points before powered motor commissioning:** independent and suitable hardware stopping/isolation design validated for the bench hazard; verified input/motor-power protection; secure mechanical mounting and wiring; E-stop field circuit powered and checked for expected PA0 behavior under a controlled procedure; existing `FAULT_ESTOP` resolved by the intended safety circuit rather than a firmware bypass; controlled TB6600 enable polarity, input currents/pulse timing and motor current/thermal tests. No TB6600 energization, motor movement, or safety sign-off is claimed by this addendum.
 
 **Disposition remains: NOT APPROVED.** Detailed E-stop/safety commissioning is deferred to the next session at the operator's request.
+
+## 3D. Acquired K1 — de-energized contact verification (2026-12-28)
+
+Operator reported the following measurements in response to the unpowered LC1D12BL contact test procedure. Instrument ID, numerical closed-contact resistance and photographs not supplied. Review pending.
+
+| ID | Contact pair | Expected | Reported | Status |
+|---|---|---|---|---|
+| BC-P02.1 | 1L1–2T1 | OL / no continuity | OL | PASS (static continuity only) |
+| BC-P02.2 | 3L2–4T2 | OL / no continuity | OL | PASS (static continuity only) |
+| BC-P02.3 | 5L3–6T3 | OL / no continuity | OL | PASS (static continuity only) |
+| BC-P03.1 | 13–14 (NO auxiliary) | OL / no continuity | OL | PASS (static continuity only) |
+| BC-P03.2 | 21–22 (NC auxiliary) | Continuity | Continuity | PASS (static continuity only) |
+
+All five reported states match the expected de-energized state. No coil energization, loaded contact operation, DC breaking/inrush, mirror-contact failure detection, safe stopping or restart performance is demonstrated. Next: unpowered S3 and both S2 contacts, then reviewed coil-only test with driver disconnected. Overall release remains NOT APPROVED; motor power remains OFF.
