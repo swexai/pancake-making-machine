@@ -4,7 +4,7 @@
 
 | Document | Purpose |
 |---|---|
-| [Bench setup](bench_setup.md) | Layout, equipment, wiring organization |
+| [Bench setup and cabinet design](bench_setup.md) · [General arrangement drawing](assets/bench_cabinet_layout.svg) | Internal layout, door controls, equipment, terminal organization |
 | [Reference schematics](reference_schematics.md) | A/B, combined wiring, Circuit C pending |
 | [Commissioning](commissioning.md) | Procedure, status, blockers and next gate |
 | [Troubleshooting](troubleshooting.md) | Diagnostics and known discrepancies |
