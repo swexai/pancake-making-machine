@@ -202,7 +202,7 @@ BC-P04: Schneider ZB5AA3 + ZB5AZ101, NO contact 13–14. Expected sequence: rele
 
 BC-P05: LA38, two NC contact blocks. Requested sequence for each isolated contact: released continuity, latched pressed OL, twist release continuity; confirm mechanical latching. Operator reports **PASS** for the requested sequence; individual readings, terminal labels and latch observations were not separately supplied. Review pending. This does not establish positive-opening certification, DC load suitability, channel isolation or independent stopping. Next: BC-P06 standalone K1 coil test using isolated current-limited laboratory supply, all other equipment disconnected. Overall release remains NOT APPROVED; motor power remains OFF.
 
-## 3G. K1 standalone coil activation — partial evidence (2026-12-29)
+## 3G. K1 standalone coil activation — basic functional PASS (2026-12-29)
 
 | Reading | Current | Displayed power |
 |---|---:|---:|
@@ -210,4 +210,4 @@ BC-P05: LA38, two NC contact blocks. Requested sequence for each isolated contac
 | 2 | 0.110 A | 2.6 W |
 | 3 | 0.109 A | 2.6 W |
 
-Mean current 0.110 A; spread 0.002 A. [Schneider nominal coil consumption](https://shop.se.com/pro/ae/en/product/lc1d12bl-contactor-tesys-deca-3p-3no-ac-3-3e-440v-12a-24v-dc-low-consumption-coil-screw-clamp-terminals/) is 2.4 W at 20 °C (0.100 A at 24 V). Observations are consistent with approximate expected consumption; no manufacturer tolerance band asserted. Actual voltage, CV/CC mode, physical coil marking, clean pull-in/release for all cycles and abnormal behavior remain unconfirmed. BC-P06 PARTIAL, review pending. No loaded switching or safety qualification; motor power remains OFF.
+Mean current 0.110 A; spread 0.002 A. [Schneider nominal coil consumption](https://shop.se.com/pro/ae/en/product/lc1d12bl-contactor-tesys-deca-3p-3no-ac-3-3e-440v-12a-24v-dc-low-consumption-coil-screw-clamp-terminals/) is 2.4 W at 20 °C (0.100 A at 24 V). Observations are consistent with approximate expected consumption; no manufacturer tolerance band asserted. Operator subsequently confirmed 24 V, CV ON, CC OFF, one activation click and one release click, with the same behavior in all three repetitions. BC-P06 PASS for basic coil activation/release; review pending. Physical coil label and instrument identification are not separately confirmed; BC-P01 remains open. Audible actuation does not establish electrical transfer of every contact; next perform BC-P06B isolated dry-contact transfer precheck. No loaded switching or safety qualification; motor power remains OFF.

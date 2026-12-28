@@ -111,3 +111,17 @@ Confirm actual contact-block markings before testing. Motor power remains OFF. K
 Secure K1 on a suitable nonconductive bench support. Verify model LC1D12BL, 24 V DC coil and physical A1+/A2− markings. Use only a verified isolated current-limited Korad output; disconnect the PCB, USB, TB6600, Mean Well and other wiring from this test circuit. No main/auxiliary pole is connected to external power. Set 24.0 V DC and a proposed 0.20 A current limit with output disabled; secure correctly sized insulated conductors to A1 (+) and A2 (−). Integrated suppression is included; no external D1. Enable the output briefly, observe one clean pull-in, record voltage/current/CV or CC mode; nominal coil draw approximately 0.10 A at 20 °C (2.4 W / 24 V), not a precise pass band. Stop immediately for chatter, CC operation, unexpected current, heating or failed actuation. Switch output off and confirm release; repeat up to three cycles if normal. Record actual observations. No probing or rewiring while energized in this initial subtest. Energized dry-contact state testing may follow under a separately controlled setup with meter electrically isolated from coil power and all contacts free of external sources. No motor or safety approval follows from coil operation.
 
 Manufacturer references: [LC1D12BL](https://shop.se.com/pro/ae/en/product/lc1d12bl-contactor-tesys-deca-3p-3no-ac-3-3e-440v-12a-24v-dc-low-consumption-coil-screw-clamp-terminals/), [DC coil polarity](https://www.se.com/us/en/faqs/FA107525/). The 0.20 A current limit is an engineering test setting, not a manufacturer rating or branch fuse approval.
+
+### BC-P06B — isolated dry-contact transfer precheck (2026-12-29)
+
+Purpose: verify electrical state changes of each main and auxiliary pole, not merely audible coil actuation. Keep K1 securely mounted; only coil A1/A2 may be connected to the isolated Korad supply (24 V, proposed 0.20 A limit). PCB, USB, TB6600, Mean Well and all other wiring remain disconnected. All contact terminals must be free of external power/wiring; verify absence of voltage and separation from coil supply before using continuity mode. Use insulated secure meter clips, not hand-held probes while energized. With output off, attach DMM across one dry contact pair; observe continuity state with output off, then briefly on, then off again. Switch output off and verify de-energized before moving clips to the next pair. Do not connect any powered circuit to the DMM in continuity mode. If suitable secure clips or verified isolation are unavailable, defer this test.
+
+| Pair | OFF initial | ON | OFF again |
+|---|---|---|---|
+| 1L1–2T1 | OL | Continuity | OL |
+| 3L2–4T2 | OL | Continuity | OL |
+| 5L3–6T3 | OL | Continuity | OL |
+| 13–14 | OL | Continuity | OL |
+| 21–22 | Continuity | OL | Continuity |
+
+Report all actual states and any abnormal behavior. Stop for unexpected states, chatter or CC operation. Basic dry-contact transfer only; no contact-load rating, switching time, fault detection, DC inrush or safety approval. No motor power.
