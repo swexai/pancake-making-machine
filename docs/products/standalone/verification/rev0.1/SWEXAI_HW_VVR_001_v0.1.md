@@ -197,3 +197,7 @@ All five reported states match the expected de-energized state. No coil energiza
 ## 3E. S3 reset button — unpowered precheck (2026-12-29)
 
 BC-P04: Schneider ZB5AA3 + ZB5AZ101, NO contact 13–14. Expected sequence: released OL, pressed continuity, released again OL. Operator reports **PASS** for the sequence; individual readings were not separately supplied. Review pending. This is an unpowered contact-function check, not DC switching or safe restart verification. Next: BC-P05, independently check both S2 NC contacts. Overall release remains NOT APPROVED; motor power remains OFF.
+
+## 3F. S2 emergency stop — unpowered precheck (2026-12-29)
+
+BC-P05: LA38, two NC contact blocks. Requested sequence for each isolated contact: released continuity, latched pressed OL, twist release continuity; confirm mechanical latching. Operator reports **PASS** for the requested sequence; individual readings, terminal labels and latch observations were not separately supplied. Review pending. This does not establish positive-opening certification, DC load suitability, channel isolation or independent stopping. Next: BC-P06 standalone K1 coil test using isolated current-limited laboratory supply, all other equipment disconnected. Overall release remains NOT APPROVED; motor power remains OFF.
