@@ -6,7 +6,7 @@
 
 | Lifecycle | Documentation |
 |---|---|
-| Development | [Bench setup, reference schematics, commissioning, troubleshooting](development/README.md) |
+| Development | [Roadmap and procurement gate](development/roadmap.md) · [Bench setup, reference schematics, commissioning, troubleshooting](development/README.md) |
 | Production | [Electrical and mechanical concepts](production/README.md) |
 | Safety | [Risk assessment and compliance](safety/README.md) |
 | Verification | [Rev 0.1 plans and evidence](verification/README.md) |

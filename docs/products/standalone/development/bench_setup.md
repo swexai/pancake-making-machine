@@ -4,6 +4,8 @@
 
 Target enclosure 500 W × 400 H × 200 D mm (40 L), removable mounting plate, 35 mm DIN rails, slotted ducts, accessible operator controls and spare space ~25–30%. Actual clearance and cooling must be checked before purchase/drilling. Prefer keeping mains PSU in separate properly guarded supply enclosure; Korad and PC external. Main cabinet low voltage only.
 
+**Procurement gate (2026-12-28):** Keep this Rev 0.3 cabinet design as a planning baseline. Defer permanent cabinet, rails, ducts, X1–X8 terminals, glands and harnesses until [roadmap gate P1](roadmap.md#4-gate-p1--basic-system-verification-passed) passes. Obtain any components and secure mounting/guarding needed for safe temporary verification before testing. No change to cabinet drawing revision or safety gates.
+
 ## Cabinet general arrangement
 
 ![SWEXAI bench cabinet — internal layout, operator door and depth](assets/bench_cabinet_layout.svg)
@@ -20,7 +22,7 @@ Target enclosure 500 W × 400 H × 200 D mm (40 L), removable mounting plate, 35
 | Bottom | X1/X3 motor domain on left; X2/X4–X7 field/signals and internal X8 on right | DIN terminal rail, segregated entry, labels and spare terminals; X8 has no cable gland |
 | Door | S1 motor ON/OFF, S2 latching E-stop, S3 momentary RESET | Locate for unobstructed access; verify actual cutouts, contact-block rear clearance and flexible door harness |
 
-The 500 × 400 × 200 mm dimension is the **nominal external cabinet envelope**. Internal backplate outline and component rectangles in the drawing are illustrative allowances, not measured footprints. Reserve ~25–30% spare space as a target; actual fit, heat dissipation and component clearances are not yet established. Select enclosure and qualified K1/F2/D1 first, obtain the mounting drawings and measure the PCB/NUCLEO/TB6600, then prepare a dimensioned drill/rail schedule if needed. No drilling or purchase approval is implied.
+The 500 × 400 × 200 mm dimension is the **nominal external cabinet envelope**. Internal backplate outline and component rectangles in the drawing are illustrative allowances, not measured footprints. Reserve ~25–30% spare space as a target; actual fit, heat dissipation and component clearances are not yet established. Qualify K1/F2/D1 for safe temporary verification first. After P1, confirm enclosure selection, obtain mounting drawings and measure the PCB/NUCLEO/TB6600, then prepare a dimensioned drill/rail schedule if needed. No drilling or purchase approval is implied.
 
 ### External equipment and wiring separation
 
@@ -114,4 +116,4 @@ Use labeled W01–W18 from [schematics](reference_schematics.md). Keep separate 
 
 Equipment and procurement: see [inventory](electrical_components_and_purpose.md). Proposed accessories: enclosure, 2–3 rails, duct, terminal blocks/end stops, six X8 disconnects, cable glands, ferrules/crimper, wire labels, standoffs. Existing inline F1 may use secured mounting; do not assume DIN conversion required.
 
-Assembly order: layout dry fit → rails/duct → controls → A/B unpowered wiring → inspection/continuity → relay tests with driver disconnected → C → safety gate before motion. No mains/heater work authorized.
+Permanent cabinet assembly order (after P1): layout dry fit → rails/duct → controls → A/B unpowered wiring → inspection/continuity → relay tests with driver disconnected → C → reverify safety gate before motion. No mains/heater work authorized.

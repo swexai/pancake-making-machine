@@ -4,6 +4,7 @@
 
 | Document | Purpose |
 |---|---|
+| [Development roadmap and procurement gate](roadmap.md) | Five stages, P1 basic verification before permanent cabinet purchase |
 | [Bench setup and cabinet design](bench_setup.md) · [General arrangement drawing](assets/bench_cabinet_layout.svg) | Rev 0.3: internal layout, X8 diagnostic terminals, door controls, equipment and wiring |
 | [Reference schematics](reference_schematics.md) | A/B, combined wiring, Circuit C pending |
 | [Commissioning](commissioning.md) | Procedure, status, blockers and next gate |
