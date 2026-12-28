@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.9 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.10 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -15,7 +15,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | S3 reset precheck BC-P04 | Operator reports PASS; individual readings not supplied; review pending |
 | S2 NC/latch precheck BC-P05 | Operator reports PASS; individual readings not supplied; review pending |
 | K1 coil activation BC-P06 | PASS for basic coil activation/release; three cycles at 24 V, CV, mean 0.110 A; review pending |
-| K1 dry-contact transfer BC-P06B | FAIL of preliminary DMM criterion: 3L2–4T2 ON displays 256/no beep; units unconfirmed; device disposition pending |
+| K1 dry-contact transfer BC-P06B | PASS (preliminary only) after operator correction: loose probing on 3L2–4T2; initial observation retained; loaded switching unqualified |
 | Relay tests BC-B01…B11 | Planned; TB6600 disconnected |
 | C interfaces and monitoring | Pending completion |
 | Powered motion / speed / acceleration | BLOCKED |
@@ -23,4 +23,4 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 
 Before powered motion: qualify actual DC switch/relay/fuse coordination, stop behavior, stuck reset/welded contact hazards and restart prevention; verify monitoring and ENA polarity, guard movement, and satisfy verification plan. Do not bypass FAULT_ESTOP. Use isolated continuity measurement only on de-energized circuits. Follow the formal test plan for method and record actual results with configuration and instruments.
 
-Next: investigate BC-P06B discrepancy and complete component identification; hold K1 integration pending resolution; qualify protection and stopping components, establish a secure temporary bench, perform unpowered A/B checks and disconnected-driver relay tests, complete C. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
+Next: complete BC-P01 identification and prepare BC-P07 unpowered Circuit B wiring and inspection; verify protection, control-contact ratings and secure mounting before disconnected-driver control tests; complete A/C checks separately. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
