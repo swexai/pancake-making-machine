@@ -1,3 +1,5 @@
+> **Historical draft — not released requirements, operating instructions or BOM.** Reconcile with [current standalone requirements](products/standalone/requirements.md) and [architecture](products/standalone/architecture.md). Do not use this draft to authorize powered operation.
+
 # Operator Manual: Injera-Making Machine v1.0
 
 ## Table of Contents

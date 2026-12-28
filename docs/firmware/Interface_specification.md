@@ -1,24 +1,3 @@
-# IO Mapping
+# Document relocated
 
-## DI1
-
-Name:
-FIELD_ESTOP
-
-Logic Signal:
-LOGIC_ESTOP
-
-STM32 Pin:
-PA0
-
-Description:
-Emergency Stop
-
-Normal State:
-HIGH
-
-Active State:
-LOW
-
-Debounce:
-Software + RC filter
+[Current working copy](../products/standalone/development/legacy_io_mapping.md). Previous versions remain in Git history.
