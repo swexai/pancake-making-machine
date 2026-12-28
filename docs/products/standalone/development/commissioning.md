@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.6 | **Status:** Active working plan; no new tests executed by documentation migration.
+**Rev:** 0.7 | **Status:** Active working plan; no new tests executed by documentation migration.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -14,6 +14,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | K1 static contact prechecks BC-P02/P03 | Five operator-reported results PASS; see verification records; review pending |
 | S3 reset precheck BC-P04 | Operator reports PASS; individual readings not supplied; review pending |
 | S2 NC/latch precheck BC-P05 | Operator reports PASS; individual readings not supplied; review pending |
+| K1 coil activation BC-P06 | PARTIAL; three current/power readings recorded; voltage, mode and mechanical operation confirmation pending |
 | Relay tests BC-B01…B11 | Planned; TB6600 disconnected |
 | C interfaces and monitoring | Pending completion |
 | Powered motion / speed / acceleration | BLOCKED |
