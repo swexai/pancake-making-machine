@@ -4,7 +4,7 @@
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
-This is the single reference for external bench wiring. Circuit A and Circuit B use the same PSU1 and the same physical K1. Circuit C (STM32/interface PCB/driver signals and E-stop monitoring) will be documented separately. No PCB layout or firmware change is implied.
+This is the single reference for external bench wiring. Circuit A and Circuit B use the same PSU1 and the same physical K1. Circuit C (STM32/interface PCB/driver signals and E-stop monitoring) will be documented separately. The agreed bench routing concept adds six internal X8 signal disconnect terminals; see [bench setup Rev 0.3](bench_setup.md#x8--internal-signal-disconnecttest-interface). X8 is not a safety disconnect and does not change A/B. No PCB layout or firmware change is implied.
 
 ## A — Motor power and protection
 

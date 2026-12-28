@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="780" viewBox="0 0 1160 780" role="img" aria-labelledby="title desc">
 <title id="title">SWEXAI bench commissioning cabinet — general arrangement</title>
-<desc id="desc">Provisional 500 by 400 by 200 mm enclosure with rear mounting plate, power components left, relay control and logic right, separated ducts and terminal blocks below. Separate operator door view and external supplies.</desc>
+<desc id="desc">Provisional 500 by 400 by 200 mm enclosure with rear mounting plate, power components left, relay control and logic right, separated ducts and terminal blocks below, including six internal X8 disconnects on the signal side. Separate operator door view and external supplies.</desc>
 <defs>
  <style>
  text{font-family:Arial,Helvetica,sans-serif;fill:#253647;font-size:13px}
@@ -14,7 +14,7 @@
 </defs>
 <rect width="1160" height="780" fill="#fff"/>
 <text x="40" y="39" class="title">SWEXAI | Bench commissioning cabinet</text>
-<text x="40" y="61" class="sub">GENERAL ARRANGEMENT • SWEXAI-BC-GA-001 • Rev 0.1 • CONCEPT / NOT FOR FABRICATION</text>
+<text x="40" y="61" class="sub">GENERAL ARRANGEMENT • SWEXAI-BC-GA-001 • Rev 0.2 • CONCEPT / NOT FOR FABRICATION</text>
 <path d="M40 77H1120" stroke="#b8c5ce"/>
 <text x="75" y="107" class="head">01 / INTERNAL BACKPLATE — FRONT VIEW</text>
 <text x="675" y="107" class="head">02 / CLOSED DOOR — FRONT VIEW</text>
@@ -45,12 +45,12 @@
 <rect x="312" y="183" width="16" height="231" fill="url(#duct)" stroke="#90a0ad"/><rect x="335" y="287" width="210" height="16" fill="url(#duct)" stroke="#90a0ad"/>
 <rect x="105" y="424" width="440" height="18" fill="url(#duct)" stroke="#90a0ad"/>
 <rect x="105" y="451" width="440" height="50" rx="3" fill="#f0f3f6" stroke="#a2b3c0"/><rect x="110" y="475" width="430" height="12" class="rail"/>
-<text x="325" y="465" text-anchor="middle" class="label">TERMINALS / DIN RAIL</text>
+<text x="325" y="465" text-anchor="middle" class="label">TERMINALS / DIN RAIL — X8 INTERNAL ONLY</text>
 <rect x="118" y="472" width="70" height="23" fill="#ffe1b9" stroke="#b48954"/><text x="153" y="487" text-anchor="middle" class="small">X1 · 24 V</text>
 <rect x="193" y="472" width="76" height="23" fill="#ffe1b9" stroke="#b48954"/><text x="231" y="487" text-anchor="middle" class="small">X3 · Motor</text>
-<rect x="340" y="472" width="62" height="23" fill="#dce9f7" stroke="#7899bb"/><text x="371" y="487" text-anchor="middle" class="small">X2 · Field</text>
-<rect x="407" y="472" width="128" height="23" fill="#dce9f7" stroke="#7899bb"/><text x="471" y="487" text-anchor="middle" class="small">X4–X7 · Sensors</text>
-<rect x="275" y="472" width="58" height="23" fill="none" stroke="#9eafba" stroke-dasharray="3 2"/><text x="304" y="487" text-anchor="middle" class="small">Spare</text>
+<rect x="372" y="472" width="55" height="23" fill="#dce9f7" stroke="#7899bb"/><text x="399" y="487" text-anchor="middle" class="small">X2 · Field</text>
+<rect x="432" y="472" width="103" height="23" fill="#dce9f7" stroke="#7899bb"/><text x="483" y="487" text-anchor="middle" class="small">X4–X7</text>
+<rect x="278" y="472" width="20" height="23" fill="none" stroke="#9eafba" stroke-dasharray="3 2"/><rect x="307" y="472" width="59" height="23" rx="2" fill="#eaf3e7" stroke="#76987a"/><text x="336" y="482" text-anchor="middle" class="small">X8</text><g fill="#d98a33"><rect x="311" y="485" width="6" height="7" rx="1"/><rect x="320" y="485" width="6" height="7" rx="1"/><rect x="329" y="485" width="6" height="7" rx="1"/><rect x="338" y="485" width="6" height="7" rx="1"/><rect x="347" y="485" width="6" height="7" rx="1"/><rect x="356" y="485" width="6" height="7" rx="1"/></g>
 <g fill="#4a6072"><circle cx="150" cy="530" r="8"/><circle cx="231" cy="530" r="8"/><circle cx="370" cy="530" r="8"/><circle cx="475" cy="530" r="8"/><circle cx="520" cy="530" r="8"/></g>
 <text x="325" y="568" text-anchor="middle" class="note">Bottom cable entry · separate power and signal routing</text>
 <!-- Door at 0.88 proportional -->
@@ -64,7 +64,7 @@
 <circle cx="1029" cy="279" r="17" fill="#3b985c" stroke="#25673c" stroke-width="3"/>
 <text x="761" y="318" text-anchor="middle" class="label">S1 MOTOR</text><text x="895" y="326" text-anchor="middle" class="label">S2 E-STOP</text><text x="1029" y="318" text-anchor="middle" class="label">S3 RESET</text>
 <text x="895" y="370" text-anchor="middle" class="note">Button locations and cutouts provisional.</text>
-<text x="895" y="388" text-anchor="middle" class="note">Check rear contact-block depth and door harness bend.</text>
+<text x="895" y="388" text-anchor="middle" class="note">Check rear contact-block depth and door harness bend.</text><rect x="793" y="405" width="204" height="43" rx="4" fill="none" stroke="#9eafba" stroke-dasharray="5 4"/><text x="895" y="422" text-anchor="middle" class="note">Future display — reserve space</text><text x="895" y="437" text-anchor="middle" class="small">No cutout or display in Rev 0.3</text>
 <rect x="1080" y="399" width="10" height="47" rx="4" fill="#708593"/>
 <text x="675" y="529" class="head">03 / SIDE PROFILE</text>
 <rect x="675" y="543" width="200" height="62" rx="4" fill="#edf2f6" stroke="#607585"/><path d="M689 550V598" stroke="#607585" stroke-width="3"/><text x="775" y="578" text-anchor="middle" class="small">Depth envelope</text>
