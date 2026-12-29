@@ -181,3 +181,7 @@ With RESET released and K1 OFF, latch S2 E-STOP. Press and hold S3 RESET; verify
 ### BC-B10 disposition and next design review (2026-12-29)
 
 Operator reports “pass” against predicted diagnostic behavior. Treat as provisional confirmation of re-energization, not safety acceptance; obtain explicit K1 ON/OFF state at E-stop release while RESET held. No need to repeat energized test solely for clarification. Review monitored reset, restart interlock, S1 cycling and contactor fault detection with risk-appropriate independent hardware before powered motion. Define acceptance criteria and rerun affected tests after design revision, including held/stuck reset across E-stop release and power restoration. BC-B11 remains deferred; no motor/driver connection authorized. Switch off and disconnect Korad.
+
+### BC-B10 confirmed outcome and redesign acceptance (2026-12-29)
+
+Operator explicitly confirms K1 ON at E-stop release with RESET held. No repeat required. RST-01 open. For a reviewed revised architecture, require K1 to stay OFF when RESET is already held at E-stop release or supply restoration, remain OFF after RESET is released without a fresh valid reset sequence, and energize only on an intentional reset satisfying the selected device's documented monitoring sequence and all stop/feedback permissives. Reset must not initiate motion; application START separate. Re-run applicable normal, open-circuit and restart tests; evaluate feedback and S1 cycling as required by risk assessment. No acceptance or hardware selection implied. Motor power remains OFF.
