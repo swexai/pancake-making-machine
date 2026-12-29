@@ -247,3 +247,17 @@ Operator confirms F2 32 V DC, previously reported 5 A. Voltage rating exceeds no
 ### 3L.3. S2 operational current report (2026-12-29)
 
 Operator reports specific DC-13 operational current 5 A in response to request for the 24 V DC rating. Record as operator-reported, provisionally interpreted at 24 V; manufacturer voltage/category-specific evidence for the actual CNAOM contact block not obtained. CNAOM [catalogue](https://www.cnaomele.com/product-category/switch-control/push-button/) lists 5 A rated current but does not establish that voltage/category combination. If applicable at 24 V, 5 A / 0.110 A = about 45.5 times measured steady coil current, not a safety factor or fuse selection. BC-P07 remains PARTIAL. Conditional next step: coil-only functional testing after confirming that the rating applies at 24 V, secure insulated mounting/terminations, suitable fuse/holder and reviewed isolated 24 V / 0.200 A Korad protection arrangement and control-contact suitability. No motor supply or safety approval; no permanent protection approval. Retain supplier source when available.
+
+## 3M. Circuit B normal functional sequence — reported PASS (2026-12-29)
+
+Operator reports “pass, exactly as expected” in response to BC-B01…B05. Requested setup: isolated Korad 24 V / 0.200 A, coil-only, Mean Well, PCB, USB and TB6600 disconnected. Actual settings, isolation and pre-test protection review not separately reconfirmed; no individual current/voltage readings supplied. Aggregate operator report supports the following preliminary functional results:
+
+| Test ID | Action | Expected behavior, reported matched | Status |
+|---|---|---|---|
+| BC-B01 | Initial control supply ON | K1 remains OFF | PASS |
+| BC-B02 | Press S3 RESET | K1 activates | PASS |
+| BC-B03 | Release S3 RESET | K1 remains activated | PASS |
+| BC-B04 | Press S2 E-STOP | K1 deactivates | PASS |
+| BC-B05 | Release S2 with S3 released | K1 remains OFF | PASS |
+
+Normal reset, self-holding, stop command and release with reset released work as reported. No confirmation of main-pole power interruption under load, stopping time, monitored reset or fault tolerance. BC-P07 protection/configuration review remains PARTIAL. Next: BC-B06 (reset inhibited while E-stop latched) and BC-B07 (power loss/restoration while reset released), same isolated coil-only configuration and prerequisites; no rewiring during power-on. BC-B08…B11 remain pending, with known limitations BC-B10/B11 not to be classified as safety passes. Turn off and disconnect Korad after testing. Overall release NOT APPROVED; motor power remains OFF.

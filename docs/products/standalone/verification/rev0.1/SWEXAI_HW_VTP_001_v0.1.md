@@ -153,3 +153,12 @@ BC-P05-R1 and BC-P07A reported PASS; F2 reported 5 A. This is not the selected p
 ### S2 rating clarification (2026-12-29)
 
 Operator reports 5 A DC-13, provisionally at 24 V. Independent manufacturer verification pending. Before initial coil-only functional checks BC-B01…B05, confirm the rating is applicable at 24 V and that all control contacts, holder, wiring and mounting are suitable for the isolated current-limited test. Test conditions and restrictions from the preceding control-only gate remain in force. F2 5 A / 32 V DC is not qualified permanent protection; it will not clear a fault limited to 0.200 A. No TB6600, Mean Well, PCB, USB, or main pole power during this test. No test result or safety qualification inferred from rating report.
+
+### BC-B06 and BC-B07 — next control-only functional checks (2026-12-29)
+
+BC-B01…B05 reported PASS. Maintain existing reviewed isolated Korad 24 V / 0.200 A coil-only setup, with main poles, unused S2 NO contact, Mean Well, PCB, USB and TB6600 disconnected. Do not change wiring. Confirm protection and mounting prerequisites remain satisfied; stop for unexpected behavior, CC, heating or chatter.
+
+- BC-B06: with K1 OFF, latch S2 E-STOP, then press and release S3 RESET. K1 must remain OFF throughout. Release S3 before twist-releasing S2; K1 must stay OFF.
+- BC-B07: with S2 released, press and release S3 to establish K1 holding. Switch Korad output OFF and verify K1 releases. With S3 released and S2 released, restore Korad output. K1 must remain OFF until a fresh deliberate RESET. Record actual states and any unexpected behavior. Do not hold RESET during restoration in this test.
+
+Switch Korad output OFF and disconnect after testing. BC-B08…B11 are separate pending cases; no power rewiring or motor connection authorized. Normal restart behavior does not resolve the held/stuck-reset limitation.
