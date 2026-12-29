@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.6 | **Date:** 2026-12-29  
+**Document:** SWEXAI-BC V0.7 | **Date:** 2026-12-29  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -149,8 +149,8 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
 | F1 / FH1 | Motor fuse and holder | Existing reported 10 A / 32 V DC Littelfuse 0287010.PXCN and 0FHA0002ZXJ holder; 5 A DC fuse Littelfuse 0287005.PXCN is a **provisional candidate**, not an approved replacement; purchase not confirmed |
 | S1 | Würth 471006268142 manual rocker | Existing; reported 28 V DC / 10 A resistive; verify capacitive inrush and DC switching |
 | K1 | Schneider LC1D12BL, 24 V DC coil, 3 NO main, 1 NO + 1 NC aux | Purchased, operator-reported; qualify actual driver inrush, DC interruption, contact arrangement, contact failure and auxiliary rating |
-| F2 / FH2 | Independent control fuse and holder | Actual F2 reported 5 A on 2026-12-29; exact DC rating, part and holder unconfirmed. 1 A Littelfuse 0287001.PXCN / 0FHA0002ZXJ remain provisional permanent candidates only; qualify using coil current, wire rating and source fault response. |
-| S2 | CNAOM LA38; 11–12 NC and 23–24 NO (operator-reported retest PASS) | Existing; verify positive-opening and DC control-load rating; second NC monitoring path pending |
+| F2 / FH2 | Independent control fuse and holder | Actual F2 reported 5 A / 32 V DC on 2026-12-29; exact part, breaking capacity and holder unconfirmed. 1 A Littelfuse 0287001.PXCN / 0FHA0002ZXJ remain provisional permanent candidates only; qualify using coil current, wire rating and source fault response. |
+| S2 | CNAOM LA38; 11–12 NC and 23–24 NO (operator-reported retest PASS) | Existing; photo shows Ui 440 V, Ith 10 A, AC-15/DC-13, GB/T 14048.5; Ie at 24 V DC and positive-opening unverified; second NC monitoring path pending |
 | S3 | Schneider ZB5AA3 + ZB5AZ101 (XB5AA31 equivalent), momentary 1 NO | Owned, operator-reported; verify assembly, contact and DC control-load rating |
 | D1 | Integrated bidirectional diode suppression in LC1D12BL | No separate component purchase; verify actual coil release time and stopping behavior |
 | DRV1 | TB6600 | Existing; driver input inrush and ENA polarity not fully qualified |
