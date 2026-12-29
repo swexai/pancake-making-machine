@@ -223,3 +223,7 @@ Operator subsequently reports 3L2–4T2 PASS and attributes the initial 256/no-b
 ## 3I. S2 terminal identification discrepancy (2026-12-29)
 
 Operator reports S2 terminals 11/12 and 23/24. Conventional IEC markings indicate 11–12 NC and 23–24 NO, not two NC contacts. Exact device contact behavior requires retest. BC-P05-R1 PENDING; prior BC-P05 historical PASS does not establish a two-NC configuration. Reserve 11–12 for Circuit B only if verified, leave 23–24 unwired and do not implement it as a second NC J2 channel. Circuit C allocation must be reviewed; a compatible additional NC block or replacement two-NC device may be required. Positive-opening, rating and protection verification remain open. No powered assembly authorization.
+
+## 3J. S3 physical terminal marking clarification (2026-12-29)
+
+Operator reports S3 markings 3 NO and 4. Schneider confirms [ZB5AZ101 includes ZBE101 NO contact](https://www.se.com/us/en/faqs/FA114806/). Use S3:3 and S3:4 in wiring documents rather than earlier 13/14 nomenclature; K1 auxiliary 13/14 unchanged. BC-P04 prior operator-reported PASS retained; no new electrical test results claimed. Confirm actual connection pair before assembly. S2 contact-type retest BC-P05-R1 remains pending. No power authorization.

@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.3 | **Date:** 2026-12-29  
+**Document:** SWEXAI-BC V0.4 | **Date:** 2026-12-29  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -10,7 +10,7 @@ This is the single reference for external bench wiring. Circuit A and Circuit B 
 
 Operator confirms purchase of Schneider Electric LC1D12BL (K1) and possession of ZB5AA3 + ZB5AZ101 (S3). These are the acquired hardware baseline, **not approved for powered motor use**. Physical labels, condition and terminal assignments must be checked before assembly.
 
-K1 is a TeSys Deca contactor with a 24 V DC low-consumption coil, three NO main poles, one NO and one NC auxiliary contact, and integrated bidirectional peak-limiting diode suppression. No external D1 or relay socket is planned. S3 is equivalent to the complete XB5AA31: 22 mm green momentary head and one NO contact (13–14).
+K1 is a TeSys Deca contactor with a 24 V DC low-consumption coil, three NO main poles, one NO and one NC auxiliary contact, and integrated bidirectional peak-limiting diode suppression. No external D1 or relay socket is planned. S3 is equivalent to the complete XB5AA31: 22 mm green momentary head and one NO contact (physical markings 3 NO and 4, operator-reported 2026-12-29; previously described as 13–14).
 
 | Device | Terminal markings | Proposed allocation |
 |---|---|---|
@@ -19,9 +19,9 @@ K1 is a TeSys Deca contactor with a 24 V DC low-consumption coil, three NO main 
 | K1 | 3L2 / 4T2, 5L3 / 6T3 | Other main poles; final allocation depends on manufacturer DC switching guidance |
 | K1 | 13 / 14 | NO auxiliary holding contact in Circuit B |
 | K1 | 21 / 22 | NC mirror auxiliary contact; reserved for potential feedback; not wired in this baseline |
-| S3 | 13 / 14 | Momentary NO reset contact |
+| S3 | 3 / 4 (physical labels) | Momentary NO reset contact |
 
-Manufacturer references: [LC1D12BL specifications](https://shop.se.com/pro/ae/en/product/lc1d12bl-contactor-tesys-deca-3p-3no-ac-3-3e-440v-12a-24v-dc-low-consumption-coil-screw-clamp-terminals/), [TeSys D auxiliary terminal numbering](https://www.se.com/us/en/faqs/FA112430/), [coil terminal marking and polarity](https://www.se.com/us/en/faqs/FA121938/), [XB5 component assembly catalogue](https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17719_MAIN%20%28bookmap%29_0000052086.xml/%24/_17719042_51082), [ZB5AZ101](https://www.se.com/uk/en/product/ZB5AZ101/single-contact-block-with-body-fixing-collar-plastic-screw-clamp-terminal1-no/).
+Manufacturer references: [LC1D12BL specifications](https://shop.se.com/pro/ae/en/product/lc1d12bl-contactor-tesys-deca-3p-3no-ac-3-3e-440v-12a-24v-dc-low-consumption-coil-screw-clamp-terminals/), [TeSys D auxiliary terminal numbering](https://www.se.com/us/en/faqs/FA112430/), [coil terminal marking and polarity](https://www.se.com/us/en/faqs/FA121938/), [XB5 component assembly catalogue](https://productinfo.se.com/nadigest/5c51d645347bdf0001f1f280/Master/17719_MAIN%20%28bookmap%29_0000052086.xml/%24/_17719042_51082), [ZB5AZ101](https://www.se.com/uk/en/product/ZB5AZ101/single-contact-block-with-body-fixing-collar-plastic-screw-clamp-terminal1-no/), [ZB5AZ101 includes ZBE101](https://www.se.com/us/en/faqs/FA114806/).
 
 The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain applicable DC breaking/making and inrush guidance and determine whether a different pole arrangement or device is needed. The built-in NC mirror contact does not create monitored feedback by itself. Existing stop/restart limitations remain. The following A/B drawings retain the proposed topology for documentation and disconnected-driver evaluation only.
 
@@ -75,7 +75,7 @@ The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain appl
                            |
                  +---------+---------+
                  |                   |
-            [S3 13-14 NO]       [K1 13-14 NO]
+            [S3 3-4 NO]         [K1 13-14 NO]
                  |                   |
                  +---------+---------+
                            |
@@ -97,9 +97,9 @@ All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D
 |---|---|---|
 | W10 | PSU1 +V | F2 input |
 | W11 | F2 output | S2:11 (NC, pending verification) |
-| W12 | S2:12 (pending verification) | S3:13 |
+| W12 | S2:12 (pending verification) | S3:3 |
 | W13 | S2:12 (pending verification) | K1:13 |
-| W14 | S3:14 | K1:A1 |
+| W14 | S3:4 | K1:A1 |
 | W15 | K1:14 | K1:A1 |
 | W16 | K1 A2 | PSU1 -V |
 | W17 | Retired | D1 integrated; no external wire |
