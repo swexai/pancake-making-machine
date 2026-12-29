@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.5 | **Date:** 2026-12-29  
+**Document:** SWEXAI-BC V0.6 | **Date:** 2026-12-29  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -155,7 +155,7 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
 | D1 | Integrated bidirectional diode suppression in LC1D12BL | No separate component purchase; verify actual coil release time and stopping behavior |
 | DRV1 | TB6600 | Existing; driver input inrush and ENA polarity not fully qualified |
 | M1 | STEPPERONLINE 23HS32-4004S NEMA23 | Existing bench motor only; not production motor selection |
-| Wiring | Motor branch 1.5 mm²; control branch 0.75 mm² copper | Motor size reported existing; control size proposed; validate both and terminations |
+| Wiring | Motor branch 1.5 mm²; control branch reported 1 mm (assumed 1.0 mm², previously proposed 0.75 mm²) | Confirm actual cross-section, conductor/insulation type and compatible terminations; motor size reported existing; protection review pending |
 
 External bench references F1/D1 are local to this drawing and are not the identically named PCB-mounted devices. See [component inventory](electrical_components_and_purpose.md). The existing 10 A fuse must not be represented as an approved 5 A installation; neither rating is qualified for the current-limited PSU. Validate fuse time-current behavior and breaking rating against available fault current, conductor limits and driver inrush.
 

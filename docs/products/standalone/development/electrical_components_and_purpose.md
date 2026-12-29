@@ -1,6 +1,6 @@
 # SWEXAI Injera Making Machine — Electrical Components and Their Purpose
 
-**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.5 · **Date:** 2026-12-29  
+**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.6 · **Date:** 2026-12-29  
 **Scope:** Standalone/home-use V1, current electrical bench commissioning with NEMA23, and future industrial V2 differences  
 **Status:** Engineering inventory / working reference; **not a released BOM, circuit approval or safety certification**
 
@@ -12,7 +12,7 @@ This guide answers **what each electrical component is, why the machine needs it
 
 The repository's historical [POC BOM](../../../specs/POC_HARDWARE_BOM.md) contains early concepts (including a batter pump and direct NEMA23 V1 motor). The **current architecture supersedes those concepts** for standalone V1: *gravity-fed batter, no pump in V1*, and a **smaller NEMA17 under evaluation for V1 production**; the acquired NEMA23 remains the **bench commissioning motor**. See [ADR-004](../../../adr/ADR-004.md).
 
-**Current bench wiring reference (2026-12-29):** See [SWEXAI-BC V0.5 — Bench commissioning reference schematics](reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
+**Current bench wiring reference (2026-12-29):** See [SWEXAI-BC V0.6 — Bench commissioning reference schematics](reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
 
 ## 2. Functional electrical architecture
 
@@ -187,3 +187,5 @@ The reference designators below are taken from the repository's [PCB-derived BOM
 - [Historical POC hardware specification](../../../specs/POC_HARDWARE_BOM.md)
 
 **Release status: NOT APPROVED.** This is a component reference to support design, selection and commissioning; all purchase and safety decisions require exact part/specification verification.
+
+**Control wiring update (2026-12-29):** Operator reports 1 mm wire, interpreted provisionally as 1.0 mm² nominal conductor cross-section. Verify marking and terminal/insulation suitability. This does not qualify F2 or authorize energization.
