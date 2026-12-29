@@ -272,3 +272,14 @@ Operator reports “pass, exactly as expected” for BC-B06 and BC-B07. Requeste
 | BC-B07 | K1 drops on power loss, stays OFF on restoration, energizes on fresh RESET | PASS |
 
 BC-B01…B07 reported PASS for preliminary coil-only functional tests. Reset inhibition and power restoration with RESET released are demonstrated as reported; this does not establish monitored reset, safety performance or motor stopping. BC-P07 protection/configuration remains PARTIAL. Next: BC-B08 open-wire fault and BC-B09 fuse removal using safely isolated setup for wiring changes. BC-B10 held RESET and BC-B11 S1 cycling remain pending known design limitations. Overall release NOT APPROVED; motor power remains OFF.
+
+## 3O. Circuit B pre-existing open-circuit checks — reported PASS (2026-12-29)
+
+Operator reports “all pass” in response to BC-B08 and BC-B09, including restoration of normal operation after reconnecting W11 and reinstalling F2. Requested setup remains isolated Korad 24 V / 0.200 A, coil-only, with all main poles, Mean Well, PCB, USB and TB6600 disconnected. Actual configuration and individual observations not separately supplied.
+
+| Test ID | Expected behavior, reported matched | Status |
+|---|---|---|
+| BC-B08 | K1 remains OFF with open wire and RESET pressed; normal operation after reconnection | PASS |
+| BC-B09 | K1 remains OFF with fuse absent and RESET pressed; normal operation after reinstallation | PASS |
+
+BC-B01…B09 now operator-reported PASS for preliminary functional checks only. BC-B08/B09 demonstrate inability to energize with pre-existing open paths, not dynamic fault reaction or fuse fault-current clearing. BC-P07 protection/configuration remains PARTIAL. Next: BC-B10 held RESET diagnostic, strictly isolated coil-only with no motor/driver or main-pole power. Expected design limitation is re-energization on E-stop release while RESET remains held; this is a failure of monitored reset, not a safety pass. BC-B11 deferred until a separate reviewed Circuit A test with a harmless test load or suitable design analysis; no motor energization. Overall release NOT APPROVED.
