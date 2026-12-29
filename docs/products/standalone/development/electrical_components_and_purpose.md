@@ -1,6 +1,6 @@
 # SWEXAI Injera Making Machine — Electrical Components and Their Purpose
 
-**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.8 · **Date:** 2026-12-29  
+**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.9 · **Date:** 2026-12-29  
 **Scope:** Standalone/home-use V1, current electrical bench commissioning with NEMA23, and future industrial V2 differences  
 **Status:** Engineering inventory / working reference; **not a released BOM, circuit approval or safety certification**
 
@@ -12,7 +12,7 @@ This guide answers **what each electrical component is, why the machine needs it
 
 The repository's historical [POC BOM](../../../specs/POC_HARDWARE_BOM.md) contains early concepts (including a batter pump and direct NEMA23 V1 motor). The **current architecture supersedes those concepts** for standalone V1: *gravity-fed batter, no pump in V1*, and a **smaller NEMA17 under evaluation for V1 production**; the acquired NEMA23 remains the **bench commissioning motor**. See [ADR-004](../../../adr/ADR-004.md).
 
-**Current bench wiring reference (2026-12-29):** See [SWEXAI-BC V0.8 — Bench commissioning reference schematics](reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
+**Current bench wiring reference (2026-12-29):** See [SWEXAI-BC V0.15 — Bench commissioning reference schematics](reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
 
 ## 2. Functional electrical architecture
 
@@ -193,3 +193,5 @@ The reference designators below are taken from the repository's [PCB-derived BOM
 **S2 photo review (2026-12-29):** CNAOM LA38 markings Ui 440 V, Ith 10 A, AC-15, DC-13 and GB/T 14048.5 visible. The DC-13 operational current at 24 V and direct-opening suitability are not established by these markings; see verification report. F2 voltage rating now reported 32 V DC.
 
 **S2 operational-current update (2026-12-29):** Operator reports 5 A DC-13, provisionally interpreted at 24 V DC. Manufacturer voltage-specific rating for this exact block remains unverified. No safety or protection qualification implied.
+
+**Terminal identity hold (2026-12-29):** Operator's latest report names S3 terminals 11–12 and 23–24; earlier reported S3 3–4 and S2 11–12/23–24. Retain historical allocation pending clarification, with no wiring change or power-on authorization. See reference schematic V0.15.

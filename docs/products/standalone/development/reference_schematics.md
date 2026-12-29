@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.14 | **Date:** 2026-12-29  
+**Document:** SWEXAI-BC V0.15 | **Date:** 2026-12-29  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -66,16 +66,18 @@ The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain appl
 
 ## B — Emergency stop and relay control
 
+**Drawing labels:** S2 NC 11–12; S2 NO 23–24 (unused); S3 NO 3–4 (last verified allocation; see identity hold below); K1 AUX NO 13–14; K1 coil A1/A2.
+
 ```text
                     PSU1 +V (+24 V)
                            |
                        [F2 fuse]
                            |
-                     [S2 E-STOP NC*]
+                  [S2 E-STOP 11-12 NC*]
                            |
                  +---------+---------+
                  |                   |
-            [S3 3-4 NO]         [K1 13-14 NO]
+            [S3 RESET 3-4 NO]         [K1 13-14 NO]
                  |                   |
                  +---------+---------+
                            |
@@ -98,14 +100,16 @@ All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D
 | W10 | PSU1 +V | F2 input |
 | W11 | F2 output | S2:11 (NC) |
 | W12 | S2:12 | S3:3 |
-| W13 | S2:12 (pending verification) | K1:13 |
+| W13 | S2:12 | K1:13 |
 | W14 | S3:4 | K1:A1 |
 | W15 | K1:14 | K1:A1 |
 | W16 | K1 A2 | PSU1 -V |
 | W17 | Retired | D1 integrated; no external wire |
 | W18 | Retired | D1 integrated; no external wire |
 
-*S2:11–12 contact type retest reported PASS; 23–24 remains disconnected.*
+*S2:11–12 contact type retest reported PASS; S2:23–24 (NO) remains disconnected.*
+
+**Terminal identity hold (2026-12-29):** Latest operator message names S3 as 11–12 / 23–24, conflicting with earlier explicit S3 3–4 and S2 11–12 / 23–24 identification. The drawings retain the last functionally tested allocation pending confirmation of device identity. They are not instructions to rewire a changed component. If S3 has changed, verify its actual NO contact independently with all supplies isolated and update W12/W14 before further powered tests.
 
 Verify all physical terminal labels, coil polarity and manufacturer installation instructions before assembly. W17/W18 are retained as retired identifiers for traceability. Do not add a separate suppressor to K1 without an engineering review.
 
@@ -120,9 +124,9 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
                |                         |
               F1                        F2
                |                         |
-              S1                    S2 E-STOP NC
+              S1                  S2 11-12 NC
                |                         |
-          K1 Main NO             +-------+-------+
+       K1 1L1-2T1 NO*            +-------+-------+
                |                 |               |
                |             S3 RESET NO    K1 AUX NO
                |                 |               |
@@ -130,7 +134,7 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
                |                         |
                |                         +-------+
                |                         |       |
-           TB6600 V+                  K1 Coil   D1*
+           TB6600 V+                 K1 A1/A2   D1*
            TB6600 V-                     |       |
                |                         +-------+
                |                         |
@@ -139,7 +143,7 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
                          PSU1 -V
 ```
 
-*D1 is internal to K1; no separate wiring.*
+*D1 is internal to K1; no separate wiring. K1 main 1L1–2T1 is the candidate pole for bench verification, not approved for motor load. S2:23–24 NO is unused; S3 terminal identity hold applies.*
 
 ## Component baseline and qualification
 

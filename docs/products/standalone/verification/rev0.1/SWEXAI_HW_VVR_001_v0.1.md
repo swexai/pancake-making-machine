@@ -315,3 +315,7 @@ Operator reports “Circuit A tests pass” following the BC-A01 procedure. Inte
 | BC-A01.7 | Isolated Circuit A positive leads to return: OL | PASS |
 
 BC-A01 electrical prechecks PASS (operator-reported); visual/configuration review pending. Actual installed F1 rating and holder and power conductor cross-section were requested but not reconfirmed in this response; prior baseline was 10 A / 32 V DC and 1.5 mm². K1 candidate 1L1–2T1 remains unqualified for the driver DC capacitive load. No evidence of fault clearing, powered contact switching, BC-B11 or safety approval. Next: prepare BC-A02 isolated harmless-load check after identifying the available rated load and verifying the actual test arrangement and protection. DEV-001 applies; no motor/driver connection or powered motion authorization. Circuit C full wiring reference remains pending.
+
+### 3Q.1. Circuit B drawing label reconciliation (2026-12-29)
+
+Operator flags missing labels and reports “s3 11-12, 23-24”. Reference schematic B and combined A+B now explicitly show the last verified S2 11–12 NC, S3 3–4 NO and K1 13–14 NO/A1/A2. S2 23–24 NO remains disconnected. Latest S3 identification conflicts with BC-P04-ID and BC-P05-R1; clarification pending, no terminal reassignment or retroactive change to test results. Resolve before BC-A02 powered work.
