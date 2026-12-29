@@ -227,3 +227,7 @@ Operator reports S2 terminals 11/12 and 23/24. Conventional IEC markings indicat
 ## 3J. S3 physical terminal marking clarification (2026-12-29)
 
 Operator reports S3 markings 3 NO and 4. Schneider confirms [ZB5AZ101 includes ZBE101 NO contact](https://www.se.com/us/en/faqs/FA114806/). Use S3:3 and S3:4 in wiring documents rather than earlier 13/14 nomenclature; K1 auxiliary 13/14 unchanged. BC-P04 prior operator-reported PASS retained; no new electrical test results claimed. Confirm actual connection pair before assembly. S2 contact-type retest BC-P05-R1 remains pending. No power authorization.
+
+## 3K. Circuit B assembly status (2026-12-29)
+
+Operator reports wiring completed. BC-P07 PARTIAL; actual connection inspection, mounting, fuse/holder status, S2 contact retest and continuity measurements remain unconfirmed. No claim of correct assembly or powered operation. Follow unpowered inspection and path checks below in VTP. No energization until prerequisites are resolved; TB6600 disconnected, release NOT APPROVED.
