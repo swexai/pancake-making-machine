@@ -261,3 +261,14 @@ Operator reports “pass, exactly as expected” in response to BC-B01…B05. Re
 | BC-B05 | Release S2 with S3 released | K1 remains OFF | PASS |
 
 Normal reset, self-holding, stop command and release with reset released work as reported. No confirmation of main-pole power interruption under load, stopping time, monitored reset or fault tolerance. BC-P07 protection/configuration review remains PARTIAL. Next: BC-B06 (reset inhibited while E-stop latched) and BC-B07 (power loss/restoration while reset released), same isolated coil-only configuration and prerequisites; no rewiring during power-on. BC-B08…B11 remain pending, with known limitations BC-B10/B11 not to be classified as safety passes. Turn off and disconnect Korad after testing. Overall release NOT APPROVED; motor power remains OFF.
+
+## 3N. Circuit B reset inhibition and normal power restoration — reported PASS (2026-12-29)
+
+Operator reports “pass, exactly as expected” for BC-B06 and BC-B07. Requested setup remains isolated Korad 24 V / 0.200 A, coil-only, with all main poles, Mean Well, PCB, USB and TB6600 disconnected. Actual configuration not separately reconfirmed; individual observations, current and timing not supplied.
+
+| Test ID | Expected behavior, reported matched | Status |
+|---|---|---|
+| BC-B06 | K1 remains OFF throughout | PASS |
+| BC-B07 | K1 drops on power loss, stays OFF on restoration, energizes on fresh RESET | PASS |
+
+BC-B01…B07 reported PASS for preliminary coil-only functional tests. Reset inhibition and power restoration with RESET released are demonstrated as reported; this does not establish monitored reset, safety performance or motor stopping. BC-P07 protection/configuration remains PARTIAL. Next: BC-B08 open-wire fault and BC-B09 fuse removal using safely isolated setup for wiring changes. BC-B10 held RESET and BC-B11 S1 cycling remain pending known design limitations. Overall release NOT APPROVED; motor power remains OFF.

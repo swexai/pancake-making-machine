@@ -162,3 +162,12 @@ BC-B01…B05 reported PASS. Maintain existing reviewed isolated Korad 24 V / 0.2
 - BC-B07: with S2 released, press and release S3 to establish K1 holding. Switch Korad output OFF and verify K1 releases. With S3 released and S2 released, restore Korad output. K1 must remain OFF until a fresh deliberate RESET. Record actual states and any unexpected behavior. Do not hold RESET during restoration in this test.
 
 Switch Korad output OFF and disconnect after testing. BC-B08…B11 are separate pending cases; no power rewiring or motor connection authorized. Normal restart behavior does not resolve the held/stuck-reset limitation.
+
+### BC-B08 and BC-B09 — open-circuit fault checks (2026-12-29)
+
+BC-B01…B07 reported PASS. Only perform further checks if existing isolated Korad 24 V / 0.200 A coil-only setup and protection/mounting prerequisites remain satisfied. All main poles, unused S2 NO contact, Mean Well, PCB, USB and TB6600 disconnected throughout. Output OFF, physically disconnect supply and verify absence of voltage before every wiring change or fuse removal. No live rewiring. Secure/insulate loose ends and any exposed holder terminals with suitable rated insulated terminals/covers; if safe setup unavailable, defer. Do not short or bypass protective devices.
+
+- BC-B08: isolate power; disconnect W11 from S2:11 and safely secure and insulate the disconnected feed end. Restore isolated Korad power; with E-stop released, press/release RESET. Expected K1 remains OFF. Output OFF, disconnect supply, verify absence of voltage before restoring W11. Inspect and recheck normal reset/stop sequence before next fault case.
+- BC-B09: isolate power; remove F2 from its holder. Ensure holder is safe to energize open with no exposed live conductors. Restore isolated Korad power; with E-stop released, press/release RESET. Expected K1 remains OFF. Output OFF, disconnect supply and verify absence of voltage before reinstalling F2. Inspect restored wiring/fuse and confirm normal reset and stop only if prerequisites still satisfied.
+
+Record actual K1 behavior in both fault conditions and after restoration. These cases simulate pre-existing open circuits, not opening live wiring or proving dynamic fault reaction. Stop for unexpected operation, CC, heating or chatter. Switch output OFF and disconnect after testing. No motor connection or permanent protection approval.
