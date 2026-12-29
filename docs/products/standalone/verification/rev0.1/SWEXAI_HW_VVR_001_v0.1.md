@@ -299,3 +299,19 @@ Design issue RST-01 OPEN: retain existing A/B topology as the historical develop
 ### 3P.2. Development scope decision — DEV-001 (2026-12-29)
 
 Owner requests deferral of the production monitored-reset requirement implementation because E-stop release is manual and development exposure is considered low. Record as stage-limited planning decision in [ADR-007](../../development/adr/ADR-007.md), not a validated risk rating. BC-B10 remains FAIL; RST-01 remains OPEN. No retest or safety approval. Next: unpowered Circuit A inspection, followed by separately reviewed isolated harmless-load evaluation without driver/motor. Bare-motor operation remains blocked pending competent bench risk review and existing pre-power gates. P1 criteria unchanged.
+
+## 3Q. Circuit A unpowered continuity — reported PASS (2026-12-29)
+
+Operator reports “Circuit A tests pass” following the BC-A01 procedure. Interpreted as aggregate PASS for the seven requested unpowered checks. Individual readings and current physical configuration not separately supplied; no claim that powered tests have occurred.
+
+| Test ID | Expected criterion, reported matched | Status |
+|---|---|---|
+| BC-A01.1 | F1 continuity: Continuity | PASS |
+| BC-A01.2 | F1 input to K1:1L1, S1 OFF: OL | PASS |
+| BC-A01.3 | F1 input to K1:1L1, S1 ON: Continuity | PASS |
+| BC-A01.4 | K1:1L1–2T1 de-energized: OL | PASS |
+| BC-A01.5 | K1:2T1 to W04 disconnected end: Continuity | PASS |
+| BC-A01.6 | W05 return end-to-end: Continuity | PASS |
+| BC-A01.7 | Isolated Circuit A positive leads to return: OL | PASS |
+
+BC-A01 electrical prechecks PASS (operator-reported); visual/configuration review pending. Actual installed F1 rating and holder and power conductor cross-section were requested but not reconfirmed in this response; prior baseline was 10 A / 32 V DC and 1.5 mm². K1 candidate 1L1–2T1 remains unqualified for the driver DC capacitive load. No evidence of fault clearing, powered contact switching, BC-B11 or safety approval. Next: prepare BC-A02 isolated harmless-load check after identifying the available rated load and verifying the actual test arrangement and protection. DEV-001 applies; no motor/driver connection or powered motion authorization. Circuit C full wiring reference remains pending.
