@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.4 | **Date:** 2026-12-29  
+**Document:** SWEXAI-BC V0.5 | **Date:** 2026-12-29  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -91,13 +91,13 @@ The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain appl
                      PSU1 -V (0 V)
 ```
 
-All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D1 are parts of **one physical contactor**. D1 is shown functionally across the coil, not as external wiring. RESET is a momentary normally open pushbutton; K1 AUX is its normally open self-holding contact. S2 terminal markings reported 2026-12-29: 11–12 (expected NC) and 23–24 (expected NO). This conflicts with the earlier two-NC assumption; BC-P05-R1 retest required. Reserve 11–12 for Circuit B only if verified. Leave 23–24 unwired; Circuit C NC monitoring allocation is blocked pending a suitable second NC contact or reviewed redesign. Do not join the independent Korad/PCB field supply to PSU1 through the E-stop contacts.
+All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D1 are parts of **one physical contactor**. D1 is shown functionally across the coil, not as external wiring. RESET is a momentary normally open pushbutton; K1 AUX is its normally open self-holding contact. S2 terminal markings reported 2026-12-29: 11–12 (expected NC) and 23–24 (expected NO). This conflicts with the earlier two-NC assumption; BC-P05-R1 subsequently reported PASS (2026-12-29); use 11–12 for Circuit B, with DC rating/positive-opening review still required. Leave 23–24 unwired; Circuit C NC monitoring allocation is blocked pending a suitable second NC contact or reviewed redesign. Do not join the independent Korad/PCB field supply to PSU1 through the E-stop contacts.
 
 | Wire | From | To |
 |---|---|---|
 | W10 | PSU1 +V | F2 input |
-| W11 | F2 output | S2:11 (NC, pending verification) |
-| W12 | S2:12 (pending verification) | S3:3 |
+| W11 | F2 output | S2:11 (NC) |
+| W12 | S2:12 | S3:3 |
 | W13 | S2:12 (pending verification) | K1:13 |
 | W14 | S3:4 | K1:A1 |
 | W15 | K1:14 | K1:A1 |
@@ -105,7 +105,7 @@ All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D
 | W17 | Retired | D1 integrated; no external wire |
 | W18 | Retired | D1 integrated; no external wire |
 
-*S2:11–12 allocation is provisional until the contact type is confirmed; 23–24 remains disconnected.*
+*S2:11–12 contact type retest reported PASS; 23–24 remains disconnected.*
 
 Verify all physical terminal labels, coil polarity and manufacturer installation instructions before assembly. W17/W18 are retained as retired identifiers for traceability. Do not add a separate suppressor to K1 without an engineering review.
 
@@ -149,8 +149,8 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
 | F1 / FH1 | Motor fuse and holder | Existing reported 10 A / 32 V DC Littelfuse 0287010.PXCN and 0FHA0002ZXJ holder; 5 A DC fuse Littelfuse 0287005.PXCN is a **provisional candidate**, not an approved replacement; purchase not confirmed |
 | S1 | Würth 471006268142 manual rocker | Existing; reported 28 V DC / 10 A resistive; verify capacitive inrush and DC switching |
 | K1 | Schneider LC1D12BL, 24 V DC coil, 3 NO main, 1 NO + 1 NC aux | Purchased, operator-reported; qualify actual driver inrush, DC interruption, contact arrangement, contact failure and auxiliary rating |
-| F2 / FH2 | Independent control fuse and holder | Littelfuse 0287001.PXCN 1 A DC-rated provisional candidate; FH2 0FHA0002ZXJ candidate; purchase not confirmed; select using coil current, wire rating and PSU fault response |
-| S2 | CNAOM LA38; reported terminals 11–12 and 23–24 (expected 1 NC + 1 NO) | Existing; retest contact types; verify positive-opening and DC control-load rating; second NC monitoring path pending |
+| F2 / FH2 | Independent control fuse and holder | Actual F2 reported 5 A on 2026-12-29; exact DC rating, part and holder unconfirmed. 1 A Littelfuse 0287001.PXCN / 0FHA0002ZXJ remain provisional permanent candidates only; qualify using coil current, wire rating and source fault response. |
+| S2 | CNAOM LA38; 11–12 NC and 23–24 NO (operator-reported retest PASS) | Existing; verify positive-opening and DC control-load rating; second NC monitoring path pending |
 | S3 | Schneider ZB5AA3 + ZB5AZ101 (XB5AA31 equivalent), momentary 1 NO | Owned, operator-reported; verify assembly, contact and DC control-load rating |
 | D1 | Integrated bidirectional diode suppression in LC1D12BL | No separate component purchase; verify actual coil release time and stopping behavior |
 | DRV1 | TB6600 | Existing; driver input inrush and ENA polarity not fully qualified |
@@ -179,7 +179,7 @@ With S1 ON and all components functional: PSU on → K1 OFF; press RESET → K1 
 | BC-B10 | Hold RESET while releasing E-STOP | Known design limitation: K1 can re-energize; fails monitored-reset objective |
 | BC-B11 | Cycle S1 while K1 held | Known limitation: driver supply can return without RESET; assess restart hazard |
 
-All tests are **planned**, not recorded as passed. Verify contacts using appropriate isolated continuity measurements or safe voltage measurements; do not use resistance mode on energized wiring.
+All BC-B tests are **planned**, not recorded as passed. For the initial coil-only test, use an isolated Korad 24 V / 0.200 A arrangement only after protection and contact-rating review; see verification plan. F2 5 A is not a qualified permanent control fuse, nor effective fault-clearing protection at a 0.200 A current limit. Verify contacts using appropriate isolated continuity measurements or safe voltage measurements; do not use resistance mode on energized wiring.
 
 ## Safety holds and limitations
 

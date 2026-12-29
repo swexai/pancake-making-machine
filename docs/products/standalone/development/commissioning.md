@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.12 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.13 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -13,15 +13,15 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | A/B external power and independent stop | K1 LC1D12BL purchased; S3 ZB5AA3 + ZB5AZ101 owned; integrated D1; protection and stopping qualification open |
 | K1 static contact prechecks BC-P02/P03 | Five operator-reported results PASS; see verification records; review pending |
 | S3 reset precheck BC-P04 | Operator reports PASS; individual readings not supplied; review pending |
-| S2 NC/latch precheck BC-P05 | REOPENED (BC-P05-R1): actual markings 11/12 and 23/24 suggest 1 NC + 1 NO; verify independently |
+| S2 NC/latch precheck BC-P05 | BC-P05-R1 operator-reported PASS; 11–12 NC, 23–24 NO; DC rating/positive opening pending |
 | K1 coil activation BC-P06 | PASS for basic coil activation/release; three cycles at 24 V, CV, mean 0.110 A; review pending |
 | K1 dry-contact transfer BC-P06B | PASS (preliminary only) after operator correction: loose probing on 3L2–4T2; initial observation retained; loaded switching unqualified |
-| Circuit B assembly BC-P07 | PARTIAL; operator reports wired; unpowered inspection, S2 retest and protection status pending |
-| Relay tests BC-B01…B11 | Planned; TB6600 disconnected |
+| Circuit B assembly BC-P07 | PARTIAL; wired and BC-P07A unpowered paths reported PASS; F2 5 A reported, protection/configuration review pending |
+| Relay tests BC-B01…B11 | Planned; first coil-only tests BC-B01…B05 pending protection/rating review; TB6600 disconnected |
 | C interfaces and monitoring | Pending completion |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
 Before powered motion: qualify actual DC switch/relay/fuse coordination, stop behavior, stuck reset/welded contact hazards and restart prevention; verify monitoring and ENA polarity, guard movement, and satisfy verification plan. Do not bypass FAULT_ESTOP. Use isolated continuity measurement only on de-energized circuits. Follow the formal test plan for method and record actual results with configuration and instruments.
 
-Next: recheck S2 contact types (BC-P05-R1), complete BC-P01 identification, then complete BC-P07A unpowered inspection/path checks on reported assembly; verify protection, control-contact ratings and secure mounting before disconnected-driver control tests; complete A/C checks separately. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
+Next: complete BC-P01 and document actual 5 A fuse/holder, wire/mounting and control-contact DC ratings; review isolated Korad control-only protection before BC-B01…B05. Complete A/C checks separately. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
