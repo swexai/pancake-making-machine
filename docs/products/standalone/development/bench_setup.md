@@ -1,6 +1,6 @@
 # Bench setup — modular commissioning cabinet
 
-**Document:** SWEXAI-BC-SETUP-001 | **Rev:** 0.3 | **Status:** Proposed | **Scope:** Standalone V1 development
+**Document:** SWEXAI-BC-SETUP-001 | **Rev:** 0.4 | **Status:** Proposed | **Scope:** Standalone V1 development
 
 Target enclosure 500 W × 400 H × 200 D mm (40 L), removable mounting plate, 35 mm DIN rails, slotted ducts, accessible operator controls and spare space ~25–30%. Actual clearance and cooling must be checked before purchase/drilling. Prefer keeping mains PSU in separate properly guarded supply enclosure; Korad and PC external. Main cabinet low voltage only.
 
@@ -35,9 +35,10 @@ Keep the Mean Well in a properly guarded supply enclosure and the Korad and PC o
 ### Internal power and signal paths
 
 ```text
-Mean Well +24 V -> X1 -> F1 -> S1 -> K1 main NO -> TB6600 V+
-Mean Well 0 V   -> X1 --------------------------> TB6600 V-
-                  X1 -> F2 -> Circuit B relay control (see A/B reference)
+PSU1:5 (+24 V) -> X1:A+ -> F1 -> S1 -> K1 main NO -> TB6600 V+
+PSU1:3 (0 V)   -> X1:A- ----------------------------> TB6600 V-
+PSU1:6 (+24 V) -> X1:B+ -> F2 -> Circuit B relay control
+PSU1:4 (0 V)   -> X1:B- ----------------------------> K1:A2
 
 Korad field supply -> X2 -> SWEXAI-CTRL field supply
 PC / USB -> STM32 NUCLEO -> MCU interface on SWEXAI-CTRL
@@ -104,7 +105,7 @@ K1 LC1D12BL physically mounted once; coil and AUX are Circuit B. D1 integrated i
 
 | Terminal | Allocation (proposed) |
 |---|---|
-| X1 | Mean Well +24 V / 0 V |
+| X1 | Mean Well A+/A- and B+/B- (four feed-throughs proposed) |
 | X2 | Korad field +24 V / GND_FIELD |
 | X3 | A+, A−, B+, B− motor |
 | X4 | Proximity supply/return/signal |
@@ -117,3 +118,5 @@ Use labeled W01–W16 (W17/W18 retired) from [schematics](reference_schematics.m
 Equipment and procurement: see [inventory](electrical_components_and_purpose.md). Proposed accessories: enclosure, 2–3 rails, duct, terminal blocks/end stops, six X8 disconnects, cable glands, ferrules/crimper, wire labels, standoffs. Existing inline F1 may use secured mounting; do not assume DIN conversion required.
 
 Permanent cabinet assembly order (after P1): layout dry fit → rails/duct → controls → A/B unpowered wiring → inspection/continuity → relay tests with driver disconnected → C → reverify safety gate before motion. No mains/heater work authorized.
+
+**PSU1 routing refinement (2026-12-29):** Owner-approved physical supply allocation in [reference V0.16](reference_schematics.md): A from 5/3, B from 6/4. For the future cabinet, propose four X1 feed-through terminals instead of two to preserve the separate branch conductors from PSU1. These remain common electrical potentials at PSU1, not isolated outputs. No jumper needed at X1; confirm terminal quantities and fit before procurement. Cabinet procurement deferred; no change to physical cabinet or motor authorization.

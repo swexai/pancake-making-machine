@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.15 | **Date:** 2026-12-29  
+**Document:** SWEXAI-BC V0.16 | **Date:** 2026-12-29  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -25,11 +25,24 @@ Manufacturer references: [LC1D12BL specifications](https://shop.se.com/pro/ae/en
 
 The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain applicable DC breaking/making and inrush guidance and determine whether a different pole arrangement or device is needed. The built-in NC mirror contact does not create monitored feedback by itself. Existing stop/restart limitations remain. The following A/B drawings retain the proposed topology for documentation and disconnected-driver evaluation only.
 
+## PSU1 — Physical DC terminal allocation (agreed 2026-12-29)
+
+Mean Well HDR-150-24 has one DC output, with duplicated positive and negative terminals. Pins 3 and 4 are common -V; pins 5 and 6 are common +V. The manufacturer [HDR-150-SPEC, 2025-12-12](https://www.mean-well.ru/uploads/files/datasheets/HDR-150-24.pdf) specifies these assignments and a combined 6.25 A / 150 W rating at 230 V AC, subject to derating. The following branch allocation is owner-approved; verify the actual unit markings before connection.
+
+| PSU1 terminal | Polarity | Branch | Wire | Destination |
+|---|---|---|---|---|
+| 3 | -V (0 V) | A | W05 | DRV1 V- |
+| 4 | -V (0 V) | B | W16 | K1 A2 |
+| 5 | +V (24 V) | A | W01 | F1 input |
+| 6 | +V (24 V) | B | W10 | F2 input |
+
+Use separate conductors from the four physical DC terminals; no external jumper or distribution junction is needed at PSU1. These are separately fused branches, not galvanically isolated outputs. Do not join PSU1 to the independent Circuit C supply. During reviewed Korad-only dummy-load tests, physically disconnect PSU1 and use a suitable rated distribution junction for the single lab output. Do not parallel the two supplies. This allocation does not authorize energization.
+
 ## A — Motor power and protection
 
 ```text
              PSU1 — Mean Well HDR-150-24
-                +V (+24 V)       -V (0 V)
+               5 (+24 V)        3 (0 V)
                     |                 |
                 [F1 fuse]             |
                     |                 |
@@ -52,11 +65,11 @@ The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain appl
 
 | Wire | From | To |
 |---|---|---|
-| W01 | PSU1 +V | F1 input |
+| W01 | PSU1:5 (+V) | F1 input |
 | W02 | F1 output | S1 input |
 | W03 | S1 output | K1 main input (1L1 candidate) |
 | W04 | K1 main output (2T1 candidate) | DRV1 V+ |
-| W05 | PSU1 -V | DRV1 V- |
+| W05 | PSU1:3 (-V) | DRV1 V- |
 | W06 | DRV1 A+ | M1 black |
 | W07 | DRV1 A- | M1 green |
 | W08 | DRV1 B+ | M1 red |
@@ -69,7 +82,7 @@ The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain appl
 **Drawing labels:** S2 NC 11–12; S2 NO 23–24 (unused); S3 NO 3–4 (last verified allocation; see identity hold below); K1 AUX NO 13–14; K1 coil A1/A2.
 
 ```text
-                    PSU1 +V (+24 V)
+                    PSU1:6 (+24 V)
                            |
                        [F2 fuse]
                            |
@@ -90,20 +103,20 @@ The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain appl
                            |                |
                            +----------------+
                            |
-                     PSU1 -V (0 V)
+                     PSU1:4 (0 V)
 ```
 
 All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D1 are parts of **one physical contactor**. D1 is shown functionally across the coil, not as external wiring. RESET is a momentary normally open pushbutton; K1 AUX is its normally open self-holding contact. S2 terminal markings reported 2026-12-29: 11–12 (expected NC) and 23–24 (expected NO). This conflicts with the earlier two-NC assumption; BC-P05-R1 subsequently reported PASS (2026-12-29); use 11–12 for Circuit B, with DC rating/positive-opening review still required. Leave 23–24 unwired; Circuit C NC monitoring allocation is blocked pending a suitable second NC contact or reviewed redesign. Do not join the independent Korad/PCB field supply to PSU1 through the E-stop contacts.
 
 | Wire | From | To |
 |---|---|---|
-| W10 | PSU1 +V | F2 input |
+| W10 | PSU1:6 (+V) | F2 input |
 | W11 | F2 output | S2:11 (NC) |
 | W12 | S2:12 | S3:3 |
 | W13 | S2:12 | K1:13 |
 | W14 | S3:4 | K1:A1 |
 | W15 | K1:14 | K1:A1 |
-| W16 | K1 A2 | PSU1 -V |
+| W16 | K1 A2 | PSU1:4 (-V) |
 | W17 | Retired | D1 integrated; no external wire |
 | W18 | Retired | D1 integrated; no external wire |
 
@@ -116,34 +129,33 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
 ## A+B — Combined reference
 
 ```text
-                         PSU1 +V
-                            |
-               +------------+------------+
-               |                         |
-          A: MOTOR POWER          B: RELAY CONTROL
-               |                         |
-              F1                        F2
-               |                         |
-              S1                  S2 11-12 NC
-               |                         |
-       K1 1L1-2T1 NO*            +-------+-------+
-               |                 |               |
-               |             S3 RESET NO    K1 AUX NO
-               |                 |               |
-               |                 +-------+-------+
-               |                         |
-               |                         +-------+
-               |                         |       |
-           TB6600 V+                 K1 A1/A2   D1*
-           TB6600 V-                     |       |
-               |                         +-------+
-               |                         |
-               +------------+------------+
-                            |
-                         PSU1 -V
+              PSU1 — Mean Well HDR-150-24
+        Single output, 24 V DC / 6.25 A total
+          +V (common)           -V (common)
+           5       6             3       4
+           |       |             |       |
+          W01     W10           W05     W16
+           |       |             |       |
+           |       |             |       |
+           |       +-------------|-------|--------+
+           |                     |       |        |
+           F1                    |       |        F2
+           |                     |       |        |
+           S1                    |       |    S2 11-12 NC
+           |                     |       |        |
+       K1 1L1-2T1 NO*            |       |   +----+----+
+           |                     |       |   |         |
+           |                     |       | S3 3-4   K1 13-14
+           |                     |       |    NO        NO
+           |                     |       |   |         |
+           |                     |       |   +----+----+
+           |                     |       |        |
+        DRV1 V+               DRV1 V-   A2      A1
+          [TB6600 driver]                 [K1 coil]
+             Circuit A                   Circuit B
 ```
 
-*D1 is internal to K1; no separate wiring. K1 main 1L1–2T1 is the candidate pole for bench verification, not approved for motor load. S2:23–24 NO is unused; S3 terminal identity hold applies.*
+*D1 is integrated across K1 coil; no separate wiring. K1 main 1L1–2T1 is the candidate pole for bench verification, not approved for motor load. S2:23–24 NO is unused. S3 terminal identity hold applies; S3 3–4 is the last verified allocation, not authorization to rewire. Motor driver remains disconnected during current commissioning.*
 
 ## Component baseline and qualification
 
