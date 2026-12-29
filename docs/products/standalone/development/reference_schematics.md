@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.2 | **Date:** 2026-12-28  
+**Document:** SWEXAI-BC V0.3 | **Date:** 2026-12-29  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -71,7 +71,7 @@ The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain appl
                            |
                        [F2 fuse]
                            |
-                     [S2 E-STOP NC]
+                     [S2 E-STOP NC*]
                            |
                  +---------+---------+
                  |                   |
@@ -91,19 +91,21 @@ The 12 A AC-3 rating is not a DC capacitive-load switching approval. Obtain appl
                      PSU1 -V (0 V)
 ```
 
-All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D1 are parts of **one physical contactor**. D1 is shown functionally across the coil, not as external wiring. RESET is a momentary normally open pushbutton; K1 AUX is its normally open self-holding contact. S2 uses one normally closed contact; the second NC contact of the reported LA38 is allocated to Circuit C monitoring, pending separate verification. Do not join the independent Korad/PCB field supply to PSU1 through the E-stop contacts.
+All solid lines represent electrical connections. K1 Main, K1 AUX, K1 Coil and D1 are parts of **one physical contactor**. D1 is shown functionally across the coil, not as external wiring. RESET is a momentary normally open pushbutton; K1 AUX is its normally open self-holding contact. S2 terminal markings reported 2026-12-29: 11–12 (expected NC) and 23–24 (expected NO). This conflicts with the earlier two-NC assumption; BC-P05-R1 retest required. Reserve 11–12 for Circuit B only if verified. Leave 23–24 unwired; Circuit C NC monitoring allocation is blocked pending a suitable second NC contact or reviewed redesign. Do not join the independent Korad/PCB field supply to PSU1 through the E-stop contacts.
 
 | Wire | From | To |
 |---|---|---|
 | W10 | PSU1 +V | F2 input |
-| W11 | F2 output | S2 NC input |
-| W12 | S2 NC output | S3:13 |
-| W13 | S2 NC output | K1:13 |
+| W11 | F2 output | S2:11 (NC, pending verification) |
+| W12 | S2:12 (pending verification) | S3:13 |
+| W13 | S2:12 (pending verification) | K1:13 |
 | W14 | S3:14 | K1:A1 |
 | W15 | K1:14 | K1:A1 |
 | W16 | K1 A2 | PSU1 -V |
 | W17 | Retired | D1 integrated; no external wire |
 | W18 | Retired | D1 integrated; no external wire |
+
+*S2:11–12 allocation is provisional until the contact type is confirmed; 23–24 remains disconnected.*
 
 Verify all physical terminal labels, coil polarity and manufacturer installation instructions before assembly. W17/W18 are retained as retired identifiers for traceability. Do not add a separate suppressor to K1 without an engineering review.
 
@@ -148,7 +150,7 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
 | S1 | Würth 471006268142 manual rocker | Existing; reported 28 V DC / 10 A resistive; verify capacitive inrush and DC switching |
 | K1 | Schneider LC1D12BL, 24 V DC coil, 3 NO main, 1 NO + 1 NC aux | Purchased, operator-reported; qualify actual driver inrush, DC interruption, contact arrangement, contact failure and auxiliary rating |
 | F2 / FH2 | Independent control fuse and holder | Littelfuse 0287001.PXCN 1 A DC-rated provisional candidate; FH2 0FHA0002ZXJ candidate; purchase not confirmed; select using coil current, wire rating and PSU fault response |
-| S2 | CNAOM LA38, reported two NC contacts | Existing; verify positive-opening contact and DC control-load rating |
+| S2 | CNAOM LA38; reported terminals 11–12 and 23–24 (expected 1 NC + 1 NO) | Existing; retest contact types; verify positive-opening and DC control-load rating; second NC monitoring path pending |
 | S3 | Schneider ZB5AA3 + ZB5AZ101 (XB5AA31 equivalent), momentary 1 NO | Owned, operator-reported; verify assembly, contact and DC control-load rating |
 | D1 | Integrated bidirectional diode suppression in LC1D12BL | No separate component purchase; verify actual coil release time and stopping behavior |
 | DRV1 | TB6600 | Existing; driver input inrush and ENA polarity not fully qualified |

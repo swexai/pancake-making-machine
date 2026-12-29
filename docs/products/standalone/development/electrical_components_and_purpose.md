@@ -1,6 +1,6 @@
 # SWEXAI Injera Making Machine — Electrical Components and Their Purpose
 
-**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.2 · **Date:** 2026-12-28  
+**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.3 · **Date:** 2026-12-29  
 **Scope:** Standalone/home-use V1, current electrical bench commissioning with NEMA23, and future industrial V2 differences  
 **Status:** Engineering inventory / working reference; **not a released BOM, circuit approval or safety certification**
 
@@ -12,7 +12,7 @@ This guide answers **what each electrical component is, why the machine needs it
 
 The repository's historical [POC BOM](../../../specs/POC_HARDWARE_BOM.md) contains early concepts (including a batter pump and direct NEMA23 V1 motor). The **current architecture supersedes those concepts** for standalone V1: *gravity-fed batter, no pump in V1*, and a **smaller NEMA17 under evaluation for V1 production**; the acquired NEMA23 remains the **bench commissioning motor**. See [ADR-004](../../../adr/ADR-004.md).
 
-**Current bench wiring reference (2026-12-28):** See [SWEXAI-BC V0.2 — Bench commissioning reference schematics](reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
+**Current bench wiring reference (2026-12-28):** See [SWEXAI-BC V0.3 — Bench commissioning reference schematics](reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
 
 ## 2. Functional electrical architecture
 
@@ -57,7 +57,7 @@ The repository's historical [POC BOM](../../../specs/POC_HARDWARE_BOM.md) contai
 | **Littelfuse 0287010.PXCN** | ATO automotive blade fuse, **10 A, 32 V DC** (reported) | Sacrificial overcurrent protection for motor-power wiring against certain faults | **Existing** on TB6600 branch; **coordination with 6.25 A limited PSU is not qualified**; 10 A fuse may not trip on some overloads |
 | **Littelfuse 0FHA0002ZXJ** | Inline ATO fuse holder | Mechanical/electrical mounting of DC fuse | **Existing**; connection/assembly checked, environmental and conductor ratings pending |
 | **Würth 471006268142** | Manual rocker ON/OFF switch, reported **28 V DC / 10 A resistive** | Routine operator power switching / service isolation of TB6600 motor branch | **Existing**, unpowered OFF=OL / ON≈0.03 Ω; capacitive-driver inrush and safety-stop suitability **not established** |
-| **CNAOM LA38 mushroom actuator, 2 NC contacts** | Latching red pushbutton; twist-to-release | Operator emergency-stop **command**; NC contacts open when actuated. Current PCB J2 monitoring uses one NC path | **Existing**; continuity checked released/pressed; labels `Ui=440 V`, `Ith=10 A`, `AC-15/DC-13` **do not establish a 24 V DC capacitive motor-load switching rating** |
+| **CNAOM LA38 mushroom actuator; reported 11–12 / 23–24** | Latching red pushbutton; twist-to-release | Operator emergency-stop **command**; 11–12 expected NC, 23–24 expected NO. Previous two-NC assumption reopened; J2 monitoring needs a separate suitable NC path | **Existing**; contact-type retest pending (BC-P05-R1); labels `Ui=440 V`, `Ith=10 A`, `AC-15/DC-13` **do not establish a 24 V DC capacitive motor-load switching rating** |
 | **Schneider ZB5AA3 + ZB5AZ101 (S3)** | Green spring-return 22 mm head + mounting body and **1 NO** contact (13–14); equivalent to XB5AA31 | Separate manual RESET command | **Owned**, operator-reported 2026-12-28; assembly and DC control-load qualification pending |
 | **K1 Schneider LC1D12BL** | Contactor, 24 V DC low-consumption coil, 3 NO main poles, 1 NO + 1 NC auxiliary | Intended independent motor-power interruption in a qualified stopping arrangement | **Purchased**, operator-reported 2026-12-28; 12 A AC-3 rating does not qualify DC interruption, capacitive inrush or contact configuration; stop/restart validation pending |
 | **D1 — K1 integrated suppression** | Built-in bidirectional peak-limiting diode suppressor | Limits coil turn-off transient; affects release behavior | **Included** in LC1D12BL per manufacturer; no separate D1/socket purchase; verify release timing and safe stopping |
