@@ -1,5 +1,5 @@
 # SWEXAI Injera Making Machine — Safety Architecture Analysis
-**Document:** SWEXAI-SAFE-ARCH-001 · **Revision:** 0.1 · **Recorded:** 2026-12-25  
+**Document:** SWEXAI-SAFE-ARCH-001 · **Revision:** 0.2 · **Recorded:** 2026-12-25  
 **Status:** Preliminary architecture decision; **NOT safety-approved**  
 **Variants:** Standalone/home-use V1 (active development); industrial/multi-plate V2 (future)
 
@@ -134,3 +134,7 @@ The intended use in Sweden/EU requires formal classification of the **actual fin
 - [Verification and validation record](../verification/rev0.1/SWEXAI_HW_VVR_001_v0.1.md)
 
 **Next engineering action:** inspect exact E-stop contact-block markings and switch specification; determine whether a direct rated motor-power disconnect is feasible. Do not purchase an industrial safety relay solely on the basis of the earlier generic concept.
+
+## 11. Development-specific deviation DEV-001 (2026-12-29)
+
+See [ADR-007](../development/adr/ADR-007.md#dev-001--stage-limited-deferral-of-rst-01-implementation-2026-12-29). BC-B10 confirmed K1 energizes on release of E-stop with RESET held. The owner judges exposure low during manual development and requests deferral of production monitored-reset implementation. Manual release alone does not establish a safe state; reset, power restoration, contact faults and stale commands can re-enable energy. Risk rating not verified. Continue unpowered/isolated harmless-load activities only under this decision; a guarded, secured, uncoupled bare-motor test requires a separate competent review and satisfaction of existing protection/stop and restart gates. No arm/belt/heater, unattended use or production release on this basis. General risk-reduction reference: [HSE introduction to machinery safety](https://www.hse.gov.uk/work-equipment-machinery/introduction.htm) and [maintenance and isolation guidance](https://www.hse.gov.uk/work-equipment-machinery/maintenance.htm); guidance used for engineering principles, not a statement of applicable Swedish law. Review required when test configuration changes. RST-01 open; no change to BC-B10 result.

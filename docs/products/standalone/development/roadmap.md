@@ -1,6 +1,6 @@
 # Standalone V1 — Development and verification roadmap
 
-**Document:** SWEXAI-V1-ROADMAP-001 | **Rev:** 0.1 | **Date:** 2026-12-28  
+**Document:** SWEXAI-V1-ROADMAP-001 | **Rev:** 0.2 | **Date:** 2026-12-29  
 **Status:** Agreed development and procurement sequence; engineering acceptance pending.  
 **Scope:** Standalone V1 development, SWEXAI-CTRL Rev 0.1, NUCLEO-F446RE, NEMA23/TB6600 bench hardware.
 
@@ -105,3 +105,7 @@ Stage 5 requires a separate mechanical risk assessment and reviewed thermal/elec
 - [Standalone safety documentation](../safety/README.md)
 
 **Next action:** Qualify the protection and independent stopping components, complete safe temporary A/B and C verification, then progress through P1. No test result or hardware approval is changed by publishing this roadmap.
+
+## 8. Stage-limited restart redesign deferral — DEV-001
+
+Owner defers production monitored-reset implementation during controlled development. See [ADR-007 / DEV-001](adr/ADR-007.md#dev-001--stage-limited-deferral-of-rst-01-implementation-2026-12-29). BC-B10 remains FAIL, RST-01 remains OPEN. Stage 1 unpowered and harmless-load work may progress with applicable safeguards; any later guarded uncoupled motor test needs a separate reviewed risk assessment and pre-power gate. P1-02/P1-03 and procurement gate unchanged; no motor, coupling, heater or product release is granted by the deferral. Resolve production restart prevention before release, or earlier if development hazards require it.

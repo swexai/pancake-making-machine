@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.13 | **Date:** 2026-12-29  
+**Document:** SWEXAI-BC V0.14 | **Date:** 2026-12-29  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -179,7 +179,7 @@ With S1 ON and all components functional: PSU on → K1 OFF; press RESET → K1 
 | BC-B10 | Hold RESET while releasing E-STOP | Known design limitation: K1 can re-energize; fails monitored-reset objective |
 | BC-B11 | Cycle S1 while K1 held | Known limitation: driver supply can return without RESET; assess restart hazard |
 
-BC-B01…B09 are operator-reported PASS for preliminary coil-only functional checks, including pre-existing open-circuit checks and restoration (2026-12-29). BC-B10 operator explicitly confirms K1 energizes on E-stop release while RESET is held; monitored-reset objective FAIL (RST-01 open); BC-B11 is deferred to a separate reviewed Circuit A harmless-load evaluation or design analysis. See the [verification report](../verification/rev0.1/SWEXAI_HW_VVR_001_v0.1.md). No loaded or safety validation is implied. For the initial coil-only test, use an isolated Korad 24 V / 0.200 A arrangement only after protection and contact-rating review; see verification plan. F2 5 A is not a qualified permanent control fuse, nor effective fault-clearing protection at a 0.200 A current limit. Verify contacts using appropriate isolated continuity measurements or safe voltage measurements; do not use resistance mode on energized wiring.
+BC-B01…B09 are operator-reported PASS for preliminary coil-only functional checks, including pre-existing open-circuit checks and restoration (2026-12-29). BC-B10 operator explicitly confirms K1 energizes on E-stop release while RESET is held; monitored-reset objective FAIL (RST-01 open; production redesign deferred under DEV-001); BC-B11 is deferred to a separate reviewed Circuit A harmless-load evaluation or design analysis. See the [verification report](../verification/rev0.1/SWEXAI_HW_VVR_001_v0.1.md). No loaded or safety validation is implied. For the initial coil-only test, use an isolated Korad 24 V / 0.200 A arrangement only after protection and contact-rating review; see verification plan. F2 5 A is not a qualified permanent control fuse, nor effective fault-clearing protection at a 0.200 A current limit. Verify contacts using appropriate isolated continuity measurements or safe voltage measurements; do not use resistance mode on energized wiring.
 
 ## Safety holds and limitations
 
@@ -191,3 +191,7 @@ BC-B01…B09 are operator-reported PASS for preliminary coil-only functional che
 - Circuit C is pending; J2 E-stop monitoring is not itself a hardware power interruption.
 
 **Release disposition: NOT APPROVED.** This reference replaces inconsistent conceptual A/B drawings for the bench, without claiming physical implementation or safety validation.
+
+## Development scope decision — DEV-001 (2026-12-29)
+
+See [ADR-007](adr/ADR-007.md#dev-001--stage-limited-deferral-of-rst-01-implementation-2026-12-29). Production monitored-reset implementation deferred, not waived. Continue unpowered Circuit A work and reviewed isolated harmless-load checks without TB6600. Motor power holds unchanged pending actual bench risk review and pre-power qualification; only a guarded uncoupled motor may be considered under a separately reviewed development deviation. No coupled machine or production release on this basis.
