@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.22 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.23 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -18,10 +18,11 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | K1 dry-contact transfer BC-P06B | PASS (preliminary only) after operator correction: loose probing on 3L2–4T2; initial observation retained; loaded switching unqualified |
 | Circuit B assembly BC-P07 | PARTIAL; wired and BC-P07A unpowered paths reported PASS; F2 5 A / 32 V DC and control wire 1 mm (assumed 1 mm²) reported; protection/configuration review pending |
 | Relay tests BC-B01…B11 | BC-B01…B09 operator-reported PASS for preliminary coil-only checks; BC-B10 operator explicitly confirms K1 ON on E-stop release with RESET held; monitored-reset objective FAIL; implementation deferred under DEV-001; BC-B11 deferred to separate Circuit A evaluation; protection/rating review remains open |
+| Circuit A unpowered check BC-A01 | NEXT; W01–W05 isolated, driver/motor disconnected; no powered test |
 | C interfaces and monitoring | Pending completion |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
 Before powered motion: qualify actual DC switch/relay/fuse coordination, stop behavior, stuck reset/welded contact hazards and restart prevention; verify monitoring and ENA polarity, guard movement, and satisfy verification plan. Do not bypass FAULT_ESTOP. Use isolated continuity measurement only on de-energized circuits. Follow the formal test plan for method and record actual results with configuration and instruments.
 
-Next: complete BC-P01 and document actual fuse part/breaking rating and holder, wire cross-section/termination and mounting details, and contact DC operational ratings (S2 DC-13 5 A operator-reported; applicability at 24 V and source verification open); apply [DEV-001 in ADR-007](adr/ADR-007.md): keep RST-01 OPEN but defer production redesign; next perform unpowered Circuit A inspection and prepare a reviewed isolated harmless-load check, including BC-B11. Complete Circuit C and firmware checks separately. A guarded uncoupled bare-motor test requires its own competent pre-power risk review; no motor authorization from the deferral. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
+Next: complete BC-P01 and document actual fuse part/breaking rating and holder, wire cross-section/termination and mounting details, and contact DC operational ratings (S2 DC-13 5 A operator-reported; applicability at 24 V and source verification open); apply [DEV-001 in ADR-007](adr/ADR-007.md): keep RST-01 OPEN but defer production redesign; next perform BC-A01 unpowered Circuit A inspection and prepare a reviewed isolated harmless-load check, including BC-B11. Complete Circuit C and firmware checks separately. A guarded uncoupled bare-motor test requires its own competent pre-power risk review; no motor authorization from the deferral. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
