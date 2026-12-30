@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.41 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.42 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -56,3 +56,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **Meter diagnostic update (2026-12-31):** Both internal fuses reportedly beep in continuity mode. Fuse failure less likely if individually isolated; actual current path remains unverified. Next compare Korad current directly with a known resistive load versus DMM inserted in series (candidate previously used 100 Ω, at 1 V, 20 mA limit; verify resistor first). Record supply voltage/current/mode and DMM display. Meter fully reassembled before powered test; no PCB or other circuits attached. BC-C02B and power budget gate unchanged.
 
 **Known-load comparison (2026-12-31):** Direct Korad load current reported 0.009 A; DMM inserted reads .000 mA on 2m setting, wrong range for expected 9 mA. Series Korad reading not supplied. Repeat with 20 mA DC range, INPUT/COM, output off during changes; record both displays. C02B and PCB power hold unchanged.
+
+**Meter comparison repeat (2026-12-31):** DMM reports 0.00 mA after requested 20 mA range change. Actual range not separately confirmed, Korad current with meter in series still needed to distinguish open path from measurement/display fault. No PCB connected; C02B pre-power gate unchanged.

@@ -378,3 +378,5 @@ Operator reports “BC-C02A — NUCLEO standalone verification - pass, as expect
 **Fuse diagnostic update (2026-12-31):** Operator reports both meter fuses give a continuity beep. Record as observation (BC-C02-I-METER-02); whether tested individually out of circuit and actual resistance not stated. Independent current measurement FAIL remains unresolved. Compare known-load Korad current before/after insertion of DMM. No fuse replacement or PCB fault inferred.
 
 **Known-load comparison (2026-12-31):** BC-C02-I-METER-03A direct load 0.009 A reported. BC-C02-I-METER-03B DMM .000 mA on 2m range; inconclusive because range unsuitable for baseline 9 mA, and Korad current after insertion not reported. Repeat 20 mA DC range with independent resistor load, no PCB connected. Prior instrument diagnostic remains open.
+
+**Meter repeat (2026-12-31):** BC-C02-I-METER-03B-R1 display 0.00 mA reported. Requested 20 mA range inferred, not independently confirmed. Await actual Korad current with meter inserted; no instrument diagnosis yet. Previous direct load reading 0.009 A retained.
