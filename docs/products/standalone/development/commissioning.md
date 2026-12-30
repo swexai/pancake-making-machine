@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.26 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.27 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -20,7 +20,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Relay tests BC-B01…B11 | BC-B01…B09 operator-reported PASS for preliminary coil-only checks; BC-B10 operator explicitly confirms K1 ON on E-stop release with RESET held; monitored-reset objective FAIL; implementation deferred under DEV-001; BC-B11 deferred to separate Circuit A evaluation; protection/rating review remains open |
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
-| Circuit A harmless-load check BC-A02 | NEXT: identify available rated dummy load and verify configuration/protection before power-on; BC-B11 pending |
+| Circuit A harmless-load check BC-A02 | NEXT: combined A+B pre-power review; candidate Korad-only dummy-load wiring in V0.17; BC-B11 pending |
 | C interfaces and monitoring | Pending completion |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |

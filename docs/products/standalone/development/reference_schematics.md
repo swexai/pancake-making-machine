@@ -1,10 +1,10 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.16 | **Date:** 2026-12-29  
+**Document:** SWEXAI-BC V0.17 | **Date:** 2026-12-30  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
-This is the single reference for external bench wiring. Circuit A and Circuit B use the same PSU1 and the same physical K1. Circuit C (STM32/interface PCB/driver signals and E-stop monitoring) will be documented separately. The agreed bench routing concept adds six internal X8 signal disconnect terminals; see [bench setup Rev 0.3](bench_setup.md#x8--internal-signal-disconnecttest-interface). X8 is not a safety disconnect and does not change A/B. No PCB layout or firmware change is implied.
+This is the single reference for external bench wiring. Circuit A and Circuit B use the same PSU1 and the same physical K1. Circuit C (STM32/interface PCB/driver signals and E-stop monitoring) will be documented separately. The agreed bench routing concept adds six internal X8 signal disconnect terminals; see [bench setup Rev 0.4](bench_setup.md#x8--internal-signal-disconnecttest-interface). X8 is not a safety disconnect and does not change A/B. No PCB layout or firmware change is implied.
 
 ## Procurement update — 2026-12-28
 
@@ -128,34 +128,65 @@ Verify all physical terminal labels, coil polarity and manufacturer installation
 
 ## A+B — Combined reference
 
+Both branches use one Mean Well DC output. Physical pairs 5/3 and 6/4 are internally common respectively at +V and -V; no external jumper needed.
+
 ```text
-              PSU1 — Mean Well HDR-150-24
-        Single output, 24 V DC / 6.25 A total
-          +V (common)           -V (common)
-           5       6             3       4
-           |       |             |       |
-          W01     W10           W05     W16
-           |       |             |       |
-           |       |             |       |
-           |       +-------------|-------|--------+
-           |                     |       |        |
-           F1                    |       |        F2
-           |                     |       |        |
-           S1                    |       |    S2 11-12 NC
-           |                     |       |        |
-       K1 1L1-2T1 NO*            |       |   +----+----+
-           |                     |       |   |         |
-           |                     |       | S3 3-4   K1 13-14
-           |                     |       |    NO        NO
-           |                     |       |   |         |
-           |                     |       |   +----+----+
-           |                     |       |        |
-        DRV1 V+               DRV1 V-   A2      A1
-          [TB6600 driver]                 [K1 coil]
-             Circuit A                   Circuit B
+            Circuit A                     Circuit B
+           PSU1:5 +24 V                  PSU1:6 +24 V
+                | W01                         | W10
+               F1                            F2
+                | W02                         | W11
+               S1                        S2 11-12 NC
+                | W03                         |
+           K1 1L1/2T1 NO*          +---------+---------+
+                | W04              | W12               | W13
+            DRV1 V+           S3 3-4 NO          K1 13-14 NO
+          [TB6600 driver]          | W14               | W15
+            DRV1 V-                +---------+---------+
+                | W05                         |
+                |                          K1 A1+
+                |                         [24 V coil]
+                |                          K1 A2-
+                |                             | W16
+           PSU1:3 -V                     PSU1:4 -V
 ```
 
-*D1 is integrated across K1 coil; no separate wiring. K1 main 1L1–2T1 is the candidate pole for bench verification, not approved for motor load. S2:23–24 NO is unused. S3 terminal identity hold applies; S3 3–4 is the last verified allocation, not authorization to rewire. Motor driver remains disconnected during current commissioning.*
+D1 is integrated across K1 coil. All K1 contacts and the coil are one contactor. K1 main 1L1/2T1 is the candidate pole, not approved for motor load. S2 23–24 NO unused; S3 3–4 is last verified allocation, subject to identity hold.
+
+### BC-A02 — A+B dummy-load test configuration (proposed, not authorized for energization)
+
+```text
+              Korad isolated DC output
+                +24 V (0.200 A limit)
+                         |
+              rated distribution junction
+                  +------+------+
+                  |             |
+                W01            W10
+                  |             |
+                 F1            F2
+                  |             |
+                 S1       S2 11-12 NC
+                  |             |
+           K1 1L1/2T1 NO   +----+----+
+                  |        |         |
+                 W04     S3 NO     K1 AUX NO
+                  |        |         |
+             Rtest 1 kΩ    +----+----+
+             >=2 W rated        |
+                  |            A1+
+                 W05        K1 coil
+                  |            A2-
+                  |             |
+                  |            W16
+                  +------+------+
+                         |
+               rated return junction
+                         |
+                      Korad -
+```
+
+This is the temporary test wiring only. Rtest candidate 1 kΩ ≥2 W; approximately 24 mA and 0.576 W at 24 V, combined nominal coil/load current about 134 mA. Confirm actual load, temperature/mounting, supply current limit and output-energy behavior, protection and DC control contact suitability before energizing. Disconnect both DC pairs from Mean Well and physically isolate all other supplies. TB6600, motor, interface PCB and USB remain disconnected. Resolve S2/S3/K1 identity discrepancies before power-on. Do not rely on F1/F2 to clear a current-limited fault. See verification plan for pre-power gate and test sequence.
 
 ## Component baseline and qualification
 
