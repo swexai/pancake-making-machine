@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.44 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.45 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -62,3 +62,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **Meter series-current update (2026-12-31):** Korad reading corrected to 0.000 A with DMM in series (DMM 0.00 mA), versus direct-load 0.009 A. If output is enabled at 1 V in CV mode, suspect open/high-resistance series path. Confirm output state, lead seating, INPUT/COM and DC range. Optional separate path comparison using 10 A jack and matching DC 10 A range, with Korad output disabled before changes and unchanged 1 V/20 mA limit and 100 ohm load; observe Korad current, since DMM 10 A resolution may be insufficient. If fault persists remove instrument from service pending qualified assessment. C02B pre-power gate unchanged.
 
 **Alternate current-path result (2026-12-31):** Korad 0.009 A reported on requested 10 A jack/range test, matching direct-load baseline. PASS for current conduction only; low-current INPUT path remains suspect, not an established fuse or internal component failure. DMM current accuracy not established. Remove suspect meter from service pending qualified assessment; use a known-good meter for remaining C02B checks and a data-pass-through USB power meter for total NUCLEO current. C02B pre-power and budget review remain open; no PCB energization authorization.
+
+**Instrument recovery decision (2026-12-31):** Operator intends to replace the suspect DMM current-input fuse and purchase a reliable multimeter. Fuse failure is not established (continuity previously reported); replacement must be the exact manufacturer-approved type including voltage, speed, dimensions and breaking capacity, with instrument disconnected and serviced per manufacturer instructions. No repair or purchase confirmed. Retest the isolated known-load circuit before returning the instrument to service; use a verified instrument for BC-C02B. Carrier energization and USB budget review remain pending.
