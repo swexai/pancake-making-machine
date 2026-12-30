@@ -1,6 +1,6 @@
 # SWEXAI Injera Making Machine — Electrical Components and Their Purpose
 
-**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.11 · **Date:** 2026-12-30  
+**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.12 · **Date:** 2026-12-30  
 **Scope:** Standalone/home-use V1, current electrical bench commissioning with NEMA23, and future industrial V2 differences  
 **Status:** Engineering inventory / working reference; **not a released BOM, circuit approval or safety certification**
 
@@ -199,3 +199,5 @@ The reference designators below are taken from the repository's [PCB-derived BOM
 **PSU1 terminal allocation (2026-12-29):** Agreed A: terminal 5 (+V), 3 (-V); B: terminal 6 (+V), 4 (-V). Shared 24 V output, combined 6.25 A nominal at 230 V AC; no independent outputs. [Manufacturer datasheet](https://www.mean-well.ru/uploads/files/datasheets/HDR-150-24.pdf). See [reference V0.16](reference_schematics.md). Physical verification and protection qualification remain open.
 
 **Latest actual fuse baseline (2026-12-30):** F1 3 A and F2 10 A / 32 V DC per operator. Supersedes earlier values, no approval. F1 voltage rating not separately confirmed; previous part numbers not assigned to the newly reported fuses. See V0.19 and verification report.
+
+**Logic supply decision (2026-12-30):** [ADR-009](adr/ADR-009.md) accepts USB-powered NUCLEO via J13 as normal development source; J_5V_INPUT1 reserved for separately reviewed alternative mode, normally disconnected. No hardware rework or new purchase; power budget pending.

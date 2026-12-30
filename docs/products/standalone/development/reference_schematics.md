@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.23 | **Date:** 2026-12-30  
+**Document:** SWEXAI-BC V0.24 | **Date:** 2026-12-30  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -354,3 +354,5 @@ Operator reports that J2 and J6 are absent on the physical PCB. Active `hardware
 ### C02 — proposed USB-powered logic supply mapping (2026-12-30)
 
 BC-C01.1–.8 aggregate PASS reported. [ST UM1724 Rev 17](https://www.st.com/resource/en/user_manual/um1724-stm32-nucleo64-boards-mb1136-stmicroelectronics.pdf) sections 7.5.1/7.5.4 and Table 29 (pp. 21, 23, 59) identify NUCLEO-F446RE MB1136 CN7:16 (+3.3 V), :18 (+5 V), :20 (GND). Proposed harness W22 CN7:16 -> J13:1; W23 CN7:18 -> J13:2; W24 CN7:20 -> J13:3. Confirm board variant, orientation and actual jumper settings. With USB power, JP5 1–2 and JP1 configuration determine available total current (300 mA max with JP1 open, 100 mA max with JP1 fitted); these are combined board/extension budgets, not spare output current. No second feed to J_5V_INPUT1. C02A verifies the standalone NUCLEO source only. Carrier remains disconnected; connection pending C02B power-budget, short-circuit and harness review. No PCB/firmware changes.
+
+**Owner-approved power selection (2026-12-30):** [ADR-009](adr/ADR-009.md) accepts J13 as normal logic power path, with J_5V_INPUT1 disconnected. Alternative input allowed only under a separately reviewed isolated-source configuration. No PCB rework; no carrier power-on until C02B prerequisites are satisfied.

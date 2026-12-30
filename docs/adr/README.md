@@ -12,5 +12,6 @@ One authoritative copy per ADR; globally unique IDs; local placement by scope.
 | [ADR-006](../products/standalone/development/adr/ADR-006.md) | Modular bench cabinet | Development | Proposed |
 | [ADR-007](../products/standalone/development/adr/ADR-007.md) | Bench power and relay control | Development | Proposed topology, not safety approved |
 | [ADR-008](../products/standalone/production/adr/ADR-008.md) | Integrated electronics packaging | Production | Proposed |
+| [ADR-009](../products/standalone/development/adr/ADR-009.md) | Single-source logic power selection | Development | Accepted configuration; verification pending |
 
-Older ADR PDFs remain historical snapshots. See [documentation guide](../documentation_guide.md). Next available ID: ADR-009 (verify before allocation).
+Older ADR PDFs remain historical snapshots. See [documentation guide](../documentation_guide.md). Next available ID: ADR-010 (verify before allocation).
