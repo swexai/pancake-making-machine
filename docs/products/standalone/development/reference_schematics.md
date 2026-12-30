@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.17 | **Date:** 2026-12-30  
+**Document:** SWEXAI-BC V0.18 | **Date:** 2026-12-30  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -172,8 +172,8 @@ D1 is integrated across K1 coil. All K1 contacts and the coil are one contactor.
                   |        |         |
                  W04     S3 NO     K1 AUX NO
                   |        |         |
-             Rtest 1 kΩ    +----+----+
-             >=2 W rated        |
+             Rtest 47 kΩ    +----+----+
+             >=0.25 W rated        |
                   |            A1+
                  W05        K1 coil
                   |            A2-
@@ -186,7 +186,7 @@ D1 is integrated across K1 coil. All K1 contacts and the coil are one contactor.
                       Korad -
 ```
 
-This is the temporary test wiring only. Rtest candidate 1 kΩ ≥2 W; approximately 24 mA and 0.576 W at 24 V, combined nominal coil/load current about 134 mA. Confirm actual load, temperature/mounting, supply current limit and output-energy behavior, protection and DC control contact suitability before energizing. Disconnect both DC pairs from Mean Well and physically isolate all other supplies. TB6600, motor, interface PCB and USB remain disconnected. Resolve S2/S3/K1 identity discrepancies before power-on. Do not rely on F1/F2 to clear a current-limited fault. See verification plan for pre-power gate and test sequence.
+This is the temporary test wiring only. Rtest candidate for initial voltage-only check: 47 kΩ ≥0.25 W with suitable working-voltage rating; approximately 0.511 mA and 0.0123 W at 24 V, combined nominal coil/load current about 110.5 mA. The previous 1 kΩ ≥2 W load remains a possible later resistive-load test. The 47 kΩ check does not establish reliable contact switching at rated load or driver inrush suitability. Confirm actual load, temperature/mounting, supply current limit and output-energy behavior, protection and DC control contact suitability before energizing. Disconnect both DC pairs from Mean Well and physically isolate all other supplies. TB6600, motor, interface PCB and USB remain disconnected. Resolve S2/S3/K1 identity discrepancies before power-on. Do not rely on F1/F2 to clear a current-limited fault. See verification plan for pre-power gate and test sequence.
 
 ## Component baseline and qualification
 

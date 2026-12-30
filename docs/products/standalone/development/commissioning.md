@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.28 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.29 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -20,7 +20,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Relay tests BC-B01…B11 | BC-B01…B09 operator-reported PASS for preliminary coil-only checks; BC-B10 operator explicitly confirms K1 ON on E-stop release with RESET held; monitored-reset objective FAIL; implementation deferred under DEV-001; BC-B11 deferred to separate Circuit A evaluation; protection/rating review remains open |
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
-| Circuit A harmless-load check BC-A02 | NEXT: combined A+B pre-power review; candidate Korad-only dummy-load wiring in V0.17; BC-B11 pending |
+| Circuit A harmless-load check BC-A02 | NEXT: combined A+B pre-power review; candidate Korad-only 47 kΩ voltage-check wiring in V0.18; BC-B11 pending |
 | C interfaces and monitoring | Pending completion |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
@@ -32,3 +32,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **PSU1 wiring allocation (2026-12-29):** Owner agrees A uses 5 (+V)/3 (-V), B uses 6 (+V)/4 (-V); see [reference V0.16](reference_schematics.md). Separate terminal pairs on one common output. Verify markings before connection; no new test result or power-on authorization. S3 identity hold and BC-A02 prerequisites remain open.
 
 **BC-A02 configuration report (2026-12-30):** Operator reports sharing one 24 V Korad output between A and B. This agrees with the proposed temporary arrangement in reference V0.17. Energization state, 0.200 A current limit, physical disconnection of other supplies, distribution/termination, dummy-load suitability and other pre-power prerequisites have not been independently confirmed. Terminal identity discrepancy remains open. No new test result or power-on authorization.
+
+**BC-A02 readiness report (2026-12-30):** Operator reports ready after discussion of 47 kΩ load. Use 47 kΩ, at least 0.25 W and suitable voltage rating, as the candidate for preliminary voltage-state verification only. Actual resistor rating, all terminal identity checks and other pre-power prerequisites remain to be verified; readiness is not a test result or a safety approval.
