@@ -319,3 +319,7 @@ BC-A01 electrical prechecks PASS (operator-reported); visual/configuration revie
 ### 3Q.1. Circuit B drawing label reconciliation (2026-12-29)
 
 Operator flags missing labels and reports “s3 11-12, 23-24”. Reference schematic B and combined A+B now explicitly show the last verified S2 11–12 NC, S3 3–4 NO and K1 13–14 NO/A1/A2. S2 23–24 NO remains disconnected. Latest S3 identification conflicts with BC-P04-ID and BC-P05-R1; clarification pending, no terminal reassignment or retroactive change to test results. Resolve before BC-A02 powered work.
+
+### 3Q.2. Combined test supply configuration (2026-12-30)
+
+Operator reports sharing the 24 V Korad output between both circuits. Record as configuration information only; shared supply matches BC-A02 concept. Actual isolation, current limit, load and terminal identity remain to be confirmed. No powered-test result claimed. Mean Well and other sources must remain physically disconnected for the proposed test; no TB6600 or motor connection.
