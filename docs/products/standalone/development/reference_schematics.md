@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.22 | **Date:** 2026-12-30  
+**Document:** SWEXAI-BC V0.23 | **Date:** 2026-12-30  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -350,3 +350,7 @@ BC-A02.1…A02.8 operator-reported PASS (aggregate) with shared Korad and planne
 Operator reports that J2 and J6 are absent on the physical PCB. Active `hardware/kicad/swexai_ctrl/swexai_ctrl.kicad_pcb` at commit `7aeaedcb059ea2a2bfa0cd756464b173857c6447` contains both footprints (2-position, 5 mm pitch). J2 pad 1 FIELD_ESTOP_SW, pad 2 GND_FIELD; J6 pad 1 FIELD_HOME_AXISA, pad 2 GND_FIELD. In front-view KiCad coordinates (x right, y down), J2 pad 1 at (85.2, 93.7375) mm is the top connector of the J2–J5 vertical group; J6 pad 1 at (148.75, 79.8525) mm is the top connector of the J6–J9 group, to its right and higher. Both pad 2 positions are 5 mm right of pad 1. This describes the repository layout only; physical PCB revision, assembly population and markings not verified. Do not assign arbitrary terminals based on position alone. The discrepancy may be missing labels, unpopulated terminals or a different manufactured revision. BC-C01.1/.2 remain pending until identification; continue C01.3–.8 only where pin identities are confirmed and all supplies/harnesses disconnected. Optional separate field ground check from J_24V_INPUT1:2 to an accessible, positively identified U21:2 (schematic and layout both GND_FIELD) does not replace J2/J6 branch checks. Do not probe a regulator of uncertain identity/pinout. Obtain PCB photo or exact manufactured layout/revision to reconcile; no rewiring or energization on this basis.
 
 **Identification update (2026-12-30):** Operator confirms both J2 and J6 are present. The reported absence is resolved; retain earlier entry as history. Original C01.1–.8 sequence reinstated on positively identified pins with all supplies and external harnesses disconnected. Physical pin orientation and continuity results not yet reported; no electrical test pass or power-on authorization.
+
+### C02 — proposed USB-powered logic supply mapping (2026-12-30)
+
+BC-C01.1–.8 aggregate PASS reported. [ST UM1724 Rev 17](https://www.st.com/resource/en/user_manual/um1724-stm32-nucleo64-boards-mb1136-stmicroelectronics.pdf) sections 7.5.1/7.5.4 and Table 29 (pp. 21, 23, 59) identify NUCLEO-F446RE MB1136 CN7:16 (+3.3 V), :18 (+5 V), :20 (GND). Proposed harness W22 CN7:16 -> J13:1; W23 CN7:18 -> J13:2; W24 CN7:20 -> J13:3. Confirm board variant, orientation and actual jumper settings. With USB power, JP5 1–2 and JP1 configuration determine available total current (300 mA max with JP1 open, 100 mA max with JP1 fitted); these are combined board/extension budgets, not spare output current. No second feed to J_5V_INPUT1. C02A verifies the standalone NUCLEO source only. Carrier remains disconnected; connection pending C02B power-budget, short-circuit and harness review. No PCB/firmware changes.

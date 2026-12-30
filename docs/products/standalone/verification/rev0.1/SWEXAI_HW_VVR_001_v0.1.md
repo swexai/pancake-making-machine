@@ -347,3 +347,20 @@ Preliminary A+B switching voltage-state sequence reported PASS only. 47 kΩ at 2
 Operator reports no J2/J6 on physical PCB. Active repository PCB layout contains both, with GND_FIELD on pin 2. Physical board revision/population and markings not yet reconciled. C01.1/.2 pending; no PASS/FAIL claimed. Remaining C01 tests limited to positively identified pins on isolated board. Reference V0.21 records layout positions; request photo or actual manufactured layout if uncertain.
 
 **3S update (2026-12-30):** Operator confirms both J2 and J6 are present, resolving the reported absence. All BC-C01 tests remain pending results. No physical pin orientation verification, electrical test pass or energization approval inferred.
+
+## 3T. BC-C01 unpowered PCB verification — reported PASS (2026-12-30)
+
+Operator reports “5. BC-C01 — Unpowered verification - pass”. Interpret as aggregate PASS of all eight reinstated checks. No individual measurements or separate confirmation of setup supplied.
+
+| Test | Expected criterion, aggregate reported matched | Status |
+|---|---|---|
+| BC-C01.1 | J_24V_INPUT1:2 to J2:2: Continuity (GND_FIELD) | PASS |
+| BC-C01.2 | J_24V_INPUT1:2 to J6:2: Continuity (GND_FIELD) | PASS |
+| BC-C01.3 | J_5V_INPUT1:2 to J13:3: Continuity (GND_LOGIC) | PASS |
+| BC-C01.4 | J_5V_INPUT1:1 to J13:2: Continuity (+5V_CONTROL) | PASS |
+| BC-C01.5 | J13:2 to J12_1:1: Continuity (+5V_CONTROL) | PASS |
+| BC-C01.6 | J13:2 to J12_1:3: Continuity (+5V_CONTROL) | PASS |
+| BC-C01.7 | J13:2 to J12_1:5: Continuity (+5V_CONTROL) | PASS |
+| BC-C01.8 | J_24V_INPUT1:2 to J13:3: No sustained continuity (ground domains) | PASS |
+
+Preliminary connector continuity and ground-domain separation checks only, no insulation withstand or powered validation. Next BC-C02A standalone NUCLEO USB source verification; carrier hookup pending separate review. No motor or field power authorization.
