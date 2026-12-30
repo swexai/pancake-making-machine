@@ -368,3 +368,5 @@ Preliminary connector continuity and ground-domain separation checks only, no in
 ## 3U. BC-C02A standalone NUCLEO — rail checks reported PASS (2026-12-30)
 
 Operator reports “BC-C02A — NUCLEO standalone verification - pass, as expected” and using CN6 to power PCB. Record aggregate PASS for nominal 3.3 V and 5 V output checks. Individual readings, actual test header, JP1 and JP5 settings not separately reported; configuration record remains pending. Manufacturer CN6 mapping confirmed in UM1724 Rev17 Table19 p.48 and §7.5.4. CN6 adopted as harness reference in V0.25; exact ground pin and wiring remain unverified. No carrier hookup/current-budget qualification or confirmation of energized carrier state. Next C02B isolated harness and resistance checks. No new safety or power-on approval.
+
+**3U update (2026-12-30):** JP1 open confirmed by operator (BC-C02A.4-R1). No current measurement or JP5 position reported. 300 mA is the combined USB ceiling, not available carrier current. No additional electrical PASS claimed.
