@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.37 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.38 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -48,3 +48,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **C02A result (2026-12-30):** Operator reports standalone test PASS as expected and CN6 in use. Actual rail readings and JP1/JP5 settings not separately reported. CN6 mapping verified against ST UM1724 and recorded in reference V0.25. Next C02B unpowered checks and current-budget review; do not energize carrier yet. No PCB/firmware changes.
 
 **JP1 update (2026-12-30):** Operator confirms open. USB total 300 mA ceiling following successful enumeration. C02B remains unpowered; baseline standalone USB current may be measured using a data-pass-through USB power meter. No carrier energization until harness, resistance and budget review. See VTP.
+
+**Current diagnostic (2026-12-30):** JP5 USB selection confirmed; both logic branch current readings reported 00.0 µA. Inconclusive, not a PASS. Next validate DMM on separate known resistor with current-limited source and confirm actual jack/range; complete BC-C02B harness/resistance checks before further carrier power. Total USB consumption remains unknown.
