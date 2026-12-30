@@ -228,3 +228,7 @@ Use reference V0.20. Turn off and physically disconnect Korad, Mean Well, PC USB
 | BC-C01.8 | J_24V_INPUT1:2 to J13:3 | No sustained continuity between isolated ground domains |
 
 For C01.8, record resistance/OL after settling if continuity mode is ambiguous; no fixed resistance threshold or insulation withstand approval. If any unexpected continuity/open path or polarity ambiguity appears, stop and investigate before applying power. These are schematic-net continuity checks on a bare isolated board, not full PCB verification. Do not connect sensor or driver, energize or bridge grounds. Actual NUCLEO harness and 5 V source, sensor lead allocation, J2 monitoring design, existing A/B protection and terminal identity review remain open; no additional powered test until reviewed. No firmware or KiCad changes. Record each result in the verification log/report when reported.
+
+### BC-C01 connector identification exception (2026-12-30)
+
+Operator reports J2/J6 absent. Hold C01.1/.2 pending physical revision/footprint reconciliation using reference V0.21. Do not mark PASS or FAIL from absence of labels. Other C01 checks may proceed on positively identified pins only with all supplies and harnesses physically disconnected. Optional additional ground-net continuity to identified U21:2 may be recorded separately, but cannot establish continuity to J2/J6. No energization until pre-power review.

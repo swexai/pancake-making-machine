@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.20 | **Date:** 2026-12-30  
+**Document:** SWEXAI-BC V0.21 | **Date:** 2026-12-30  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -344,3 +344,7 @@ See [ADR-007](adr/ADR-007.md#dev-001--stage-limited-deferral-of-rst-01-implement
 ## A+B verification result and actual fuse ratings (2026-12-30)
 
 BC-A02.1…A02.8 operator-reported PASS (aggregate) with shared Korad and planned 47 kΩ dummy load. BC-B11 diagnostic interpreted provisionally as matching predicted S1-cycle behavior, not safety acceptance. Actual F1 3 A and F2 10 A / 32 V DC reported; asterisks on fuse ratings denote unqualified bench hardware. Exact current/mode, voltage readings, F1 DC rating, actual load/isolated setup and terminal identity review not separately confirmed. Both fuses oversized relative to proposed 0.200 A lab current limit. F2 10 A is unsuitable to assume effective control-branch protection on a 6.25 A nominal supply; review appropriate smaller DC-rated protection and source coordination. Next: Circuit C documentation and unpowered checks; powered integration and motion remain blocked pending existing gates. See verification report.
+
+### C01 physical connector identification hold (2026-12-30)
+
+Operator reports that J2 and J6 are absent on the physical PCB. Active `hardware/kicad/swexai_ctrl/swexai_ctrl.kicad_pcb` at commit `7aeaedcb059ea2a2bfa0cd756464b173857c6447` contains both footprints (2-position, 5 mm pitch). J2 pad 1 FIELD_ESTOP_SW, pad 2 GND_FIELD; J6 pad 1 FIELD_HOME_AXISA, pad 2 GND_FIELD. In front-view KiCad coordinates (x right, y down), J2 pad 1 at (85.2, 93.7375) mm is the top connector of the J2–J5 vertical group; J6 pad 1 at (148.75, 79.8525) mm is the top connector of the J6–J9 group, to its right and higher. Both pad 2 positions are 5 mm right of pad 1. This describes the repository layout only; physical PCB revision, assembly population and markings not verified. Do not assign arbitrary terminals based on position alone. The discrepancy may be missing labels, unpopulated terminals or a different manufactured revision. BC-C01.1/.2 remain pending until identification; continue C01.3–.8 only where pin identities are confirmed and all supplies/harnesses disconnected. Optional separate field ground check from J_24V_INPUT1:2 to an accessible, positively identified U21:2 (schematic and layout both GND_FIELD) does not replace J2/J6 branch checks. Do not probe a regulator of uncertain identity/pinout. Obtain PCB photo or exact manufactured layout/revision to reconcile; no rewiring or energization on this basis.

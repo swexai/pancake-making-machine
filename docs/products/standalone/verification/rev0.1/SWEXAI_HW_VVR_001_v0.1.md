@@ -341,3 +341,7 @@ Operator reports “F1 3A, F2 10A 32 V DC. Test passed”. Interpret as aggregat
 | BC-B11 | K1 held, load voltage returns on S1 ON as predicted; individual result unconfirmed | DIAGNOSTIC RECORDED |
 
 Preliminary A+B switching voltage-state sequence reported PASS only. 47 kΩ at 24 V represents about 0.511 mA, not a driver-load qualification. BC-B10 FAIL retained; DEV-001 applies, no safety acceptance. Neither installed fuse can be expected to clear faults at 0.200 A source limit; F2 10 A is not a qualified permanent coil fuse and exceeds nominal Mean Well 6.25 A output. F1 part/DC rating/inrush coordination and both holders remain open. Next: complete Circuit C reference and unpowered checks; resolve existing terminal identity discrepancy and protection review before further energized work. No motor or TB6600 authorization. BC-P07 remains PARTIAL. Disconnect Korad. Release NOT APPROVED.
+
+### 3S. Circuit C physical connector discrepancy (2026-12-30)
+
+Operator reports no J2/J6 on physical PCB. Active repository PCB layout contains both, with GND_FIELD on pin 2. Physical board revision/population and markings not yet reconciled. C01.1/.2 pending; no PASS/FAIL claimed. Remaining C01 tests limited to positively identified pins on isolated board. Reference V0.21 records layout positions; request photo or actual manufactured layout if uncertain.
