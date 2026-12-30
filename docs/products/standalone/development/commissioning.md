@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.32 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.33 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -38,3 +38,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **Actual fuse update (2026-12-30):** F1 3 A (DC voltage rating not separately stated); F2 10 A / 32 V DC. Supersedes earlier reported values. Exact parts/holders and protection coordination open. Do not energize further until review; disconnect Korad after test. See reference V0.19 and verification report.
 
 **Physical board identification (2026-12-30):** Operator reports no J2/J6 on physical PCB. Repository layout includes both; reference V0.21 records positions and pad nets. C01.1/.2 pending identification; C01.3–.8 may proceed unpowered on positively identified pins. No test result or hardware change claimed.
+
+**J2/J6 identification update (2026-12-30):** Operator confirms both connectors are present. Prior absence report resolved. All eight original BC-C01 unpowered checks may proceed on positively identified pins, with the board isolated. No test result claimed; power-on remains blocked.

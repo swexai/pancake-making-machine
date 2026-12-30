@@ -232,3 +232,5 @@ For C01.8, record resistance/OL after settling if continuity mode is ambiguous; 
 ### BC-C01 connector identification exception (2026-12-30)
 
 Operator reports J2/J6 absent. Hold C01.1/.2 pending physical revision/footprint reconciliation using reference V0.21. Do not mark PASS or FAIL from absence of labels. Other C01 checks may proceed on positively identified pins only with all supplies and harnesses physically disconnected. Optional additional ground-net continuity to identified U21:2 may be recorded separately, but cannot establish continuity to J2/J6. No energization until pre-power review.
+
+**BC-C01 reinstatement (2026-12-30):** Operator confirms J2 and J6 present. The preceding connector absence exception is superseded; perform original C01.1–.8 under the original isolation and pin identification conditions. No results yet reported.

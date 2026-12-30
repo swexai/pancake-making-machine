@@ -345,3 +345,5 @@ Preliminary A+B switching voltage-state sequence reported PASS only. 47 kΩ at 2
 ### 3S. Circuit C physical connector discrepancy (2026-12-30)
 
 Operator reports no J2/J6 on physical PCB. Active repository PCB layout contains both, with GND_FIELD on pin 2. Physical board revision/population and markings not yet reconciled. C01.1/.2 pending; no PASS/FAIL claimed. Remaining C01 tests limited to positively identified pins on isolated board. Reference V0.21 records layout positions; request photo or actual manufactured layout if uncertain.
+
+**3S update (2026-12-30):** Operator confirms both J2 and J6 are present, resolving the reported absence. All BC-C01 tests remain pending results. No physical pin orientation verification, electrical test pass or energization approval inferred.
