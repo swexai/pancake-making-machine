@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.38 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.39 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -50,3 +50,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **JP1 update (2026-12-30):** Operator confirms open. USB total 300 mA ceiling following successful enumeration. C02B remains unpowered; baseline standalone USB current may be measured using a data-pass-through USB power meter. No carrier energization until harness, resistance and budget review. See VTP.
 
 **Current diagnostic (2026-12-30):** JP5 USB selection confirmed; both logic branch current readings reported 00.0 µA. Inconclusive, not a PASS. Next validate DMM on separate known resistor with current-limited source and confirm actual jack/range; complete BC-C02B harness/resistance checks before further carrier power. Total USB consumption remains unknown.
+
+**Meter diagnostic update (2026-12-30):** Operator clarifies carrier was unpowered during earlier zero-current observations; independent 47 kΩ current test subsequently reports .000 (FAIL). Verify known voltage, isolated resistor value, series wiring, correct INPUT/COM and 2 mA DC range, HOLD off; current fuse suspected but not proven. Manufacturer IMT23002 manual specifies INPUT fuse 250 mA/600 V fast, 10 A input separate 10 A/600 V fast. If abnormal operation persists, remove instrument from service pending qualified fuse/instrument check; do not bypass or substitute fuses. C02B pre-power checks and current budget remain pending. No PCB defect inferred.
