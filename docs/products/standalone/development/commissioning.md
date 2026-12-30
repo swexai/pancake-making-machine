@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.30 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.31 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -21,13 +21,13 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
 | Circuit A harmless-load check BC-A02 | BC-A02.1…A02.8 operator-reported PASS; BC-B11 diagnostic recorded; actual F1 3 A / F2 10 A 32 V DC; protection/identity review open |
-| C interfaces and monitoring | NEXT: consolidate Circuit C schematic and pin assignments, unpowered checks only pending review |
+| C interfaces and monitoring | Reference V0.20 schematic-derived pins documented; BC-C01 isolated connector/net checks NEXT; monitoring and harness design pending |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
 Before powered motion: qualify actual DC switch/relay/fuse coordination, stop behavior, stuck reset/welded contact hazards and restart prevention; verify monitoring and ENA polarity, guard movement, and satisfy verification plan. Do not bypass FAULT_ESTOP. Use isolated continuity measurement only on de-energized circuits. Follow the formal test plan for method and record actual results with configuration and instruments.
 
-Next: complete BC-P01 and document actual fuse part/breaking rating and holder, wire cross-section/termination and mounting details, and contact DC operational ratings (S2 DC-13 5 A operator-reported; applicability at 24 V and source verification open); apply [DEV-001 in ADR-007](adr/ADR-007.md): keep RST-01 OPEN but defer production redesign; BC-A01 unpowered continuity reported PASS; BC-A02 aggregate PASS reported; next consolidate Circuit C wiring and unpowered checks, resolve S3 terminal identity and review actual F1/F2 protection. BC-B11 diagnostic remains limited. Complete Circuit C and firmware checks separately. A guarded uncoupled bare-motor test requires its own competent pre-power risk review; no motor authorization from the deferral. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
+Next: complete BC-P01 and document actual fuse part/breaking rating and holder, wire cross-section/termination and mounting details, and contact DC operational ratings (S2 DC-13 5 A operator-reported; applicability at 24 V and source verification open); apply [DEV-001 in ADR-007](adr/ADR-007.md): keep RST-01 OPEN but defer production redesign; BC-A01 unpowered continuity reported PASS; BC-A02 aggregate PASS reported; next execute BC-C01 unpowered Circuit C net checks, resolve S3 terminal identity and review actual F1/F2 protection. BC-B11 diagnostic remains limited. Complete Circuit C and firmware checks separately. A guarded uncoupled bare-motor test requires its own competent pre-power risk review; no motor authorization from the deferral. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
 
 **PSU1 wiring allocation (2026-12-29):** Owner agrees A uses 5 (+V)/3 (-V), B uses 6 (+V)/4 (-V); see [reference V0.16](reference_schematics.md). Separate terminal pairs on one common output. Verify markings before connection; no new test result or power-on authorization. S3 identity hold and BC-A02 prerequisites remain open.
 

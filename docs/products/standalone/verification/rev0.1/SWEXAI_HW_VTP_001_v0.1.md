@@ -211,3 +211,20 @@ Operator proposes 47 kΩ and subsequently reports ready. Reference V0.18 shows t
 ### BC-A02 disposition and next activity (2026-12-30)
 
 BC-A02.1…A02.8 aggregate operator PASS reported; BC-B11 diagnostic individual state not separately supplied. Actual F1 3 A; F2 10 A / 32 V DC. These ratings supersede previous reports but do not qualify protection. Obtain actual F1 DC voltage/breaking rating and both part/holder identities; review F2 sizing for coil branch and source fault-current coordination, driver input inrush and DC switching. Resolve terminal identification. No further energized work under this disposition. Next: reconcile actual KiCad connector pinout and physical markings for Circuit C, document isolated power/return domains and signals, prepare unpowered continuity checks and reviewed monitoring solution. Keep all sources isolated, TB6600/motor disconnected; no bypass of FAULT_ESTOP. DEV-001 and P1 gates unchanged.
+
+### BC-C01 — Circuit C unpowered connector and power-net verification (2026-12-30)
+
+Use reference V0.20. Turn off and physically disconnect Korad, Mean Well, PC USB and any external supplies. Verify absence of DC voltage and stored energy. Disconnect carrier MCU harness and all external devices (TB6600, motor, sensors, power feeds); isolate loose ends. Identify physical pin 1 on J_24V_INPUT1, J_5V_INPUT1, J13, J12_1, J2, J6, J18 and J14/J15/J17 using silkscreen/pad markings or reviewed board layout; do not assume left-to-right orientation. Do not probe adjacent fine-pitch IC pins. Use DMM continuity only when de-energized. If connector numbering is unclear, stop that measurement and document the uncertainty.
+
+| ID | Isolated measurement | Expected |
+|---|---|---|
+| BC-C01.1 | J_24V_INPUT1:2 to J2:2 | Continuity (GND_FIELD) |
+| BC-C01.2 | J_24V_INPUT1:2 to J6:2 | Continuity (GND_FIELD) |
+| BC-C01.3 | J_5V_INPUT1:2 to J13:3 | Continuity (GND_LOGIC) |
+| BC-C01.4 | J_5V_INPUT1:1 to J13:2 | Continuity (+5V_CONTROL) |
+| BC-C01.5 | J13:2 to J12_1:1 | Continuity (+5V_CONTROL) |
+| BC-C01.6 | J13:2 to J12_1:3 | Continuity (+5V_CONTROL) |
+| BC-C01.7 | J13:2 to J12_1:5 | Continuity (+5V_CONTROL) |
+| BC-C01.8 | J_24V_INPUT1:2 to J13:3 | No sustained continuity between isolated ground domains |
+
+For C01.8, record resistance/OL after settling if continuity mode is ambiguous; no fixed resistance threshold or insulation withstand approval. If any unexpected continuity/open path or polarity ambiguity appears, stop and investigate before applying power. These are schematic-net continuity checks on a bare isolated board, not full PCB verification. Do not connect sensor or driver, energize or bridge grounds. Actual NUCLEO harness and 5 V source, sensor lead allocation, J2 monitoring design, existing A/B protection and terminal identity review remain open; no additional powered test until reviewed. No firmware or KiCad changes. Record each result in the verification log/report when reported.

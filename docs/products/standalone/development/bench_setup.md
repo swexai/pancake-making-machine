@@ -1,6 +1,6 @@
 # Bench setup — modular commissioning cabinet
 
-**Document:** SWEXAI-BC-SETUP-001 | **Rev:** 0.4 | **Status:** Proposed | **Scope:** Standalone V1 development
+**Document:** SWEXAI-BC-SETUP-001 | **Rev:** 0.5 | **Status:** Proposed | **Scope:** Standalone V1 development
 
 Target enclosure 500 W × 400 H × 200 D mm (40 L), removable mounting plate, 35 mm DIN rails, slotted ducts, accessible operator controls and spare space ~25–30%. Actual clearance and cooling must be checked before purchase/drilling. Prefer keeping mains PSU in separate properly guarded supply enclosure; Korad and PC external. Main cabinet low voltage only.
 
@@ -47,20 +47,20 @@ TB6600 A+/A-/B+/B- -> X3 -> external NEMA23 motor
 PCB field interfaces -> X4 proximity / X5 PT100 (pending qualification)
 ```
 
-This is a routing overview, not installation wiring. Preserve independent supply returns and the existing A/B topology. Circuit C connector pin numbers, input current, polarity and signal behavior remain to be verified.
+This is a routing overview, not installation wiring. Preserve independent supply returns and the existing A/B topology. Circuit C pin allocation traced from active schematic in reference V0.20; physical orientation, input current, polarity and signal behavior remain to be verified.
 
 ### X8 — internal signal disconnect/test interface
 
 ![X8 six-channel diagnostic wiring](assets/x8_signal_disconnect.svg)
 
-| X8 terminal | PCB signal (J12_1, pin order TBD) | TB6600 signal |
+| X8 terminal | PCB signal (J12_1, schematic-derived pin order) | TB6600 signal |
 |---|---|---|
-| X8:1 | PUL+ | PUL+ |
-| X8:2 | PUL− | PUL− |
-| X8:3 | DIR+ | DIR+ |
-| X8:4 | DIR− | DIR− |
-| X8:5 | ENA+ | ENA+ |
-| X8:6 | ENA− | ENA− |
+| X8:1 | J12_1:1 PUL+ | PUL+ |
+| X8:2 | J12_1:2 PUL− | PUL− |
+| X8:3 | J12_1:3 DIR+ | DIR+ |
+| X8:4 | J12_1:4 DIR− | DIR− |
+| X8:5 | J12_1:5 ENA+ | ENA+ |
+| X8:6 | J12_1:6 ENA− | ENA− |
 
 All six knives normally closed. Each is a separate series connection; **no bridging comb** across terminals, even where positive signals share a rail on the PCB. Mount together on TS35 on the signal side of the terminal rail, near the PCB/driver routing boundary; use a dedicated short rail if actual layout requires. X8 is internal only; it has no external cable gland. Use labeled flexible stranded conductors, proposed 0.25–0.5 mm², with terminations accepted by both connector manufacturers. Route as three paired signal circuits where practical, separated from motor phase and power wiring.
 
@@ -120,3 +120,5 @@ Equipment and procurement: see [inventory](electrical_components_and_purpose.md)
 Permanent cabinet assembly order (after P1): layout dry fit → rails/duct → controls → A/B unpowered wiring → inspection/continuity → relay tests with driver disconnected → C → reverify safety gate before motion. No mains/heater work authorized.
 
 **PSU1 routing refinement (2026-12-29):** Owner-approved physical supply allocation in [reference V0.16](reference_schematics.md): A from 5/3, B from 6/4. For the future cabinet, propose four X1 feed-through terminals instead of two to preserve the separate branch conductors from PSU1. These remain common electrical potentials at PSU1, not isolated outputs. No jumper needed at X1; confirm terminal quantities and fit before procurement. Cabinet procurement deferred; no change to physical cabinet or motor authorization.
+
+**Circuit C pin allocation (2026-12-30):** See [reference V0.20](reference_schematics.md#c--embedded-control-and-monitoring). Confirm board pin orientation before wiring. X8 remains deferred. General arrangement unchanged; no PCB or harness modifications authorized.

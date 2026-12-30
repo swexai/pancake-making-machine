@@ -1,10 +1,10 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.19 | **Date:** 2026-12-30  
+**Document:** SWEXAI-BC V0.20 | **Date:** 2026-12-30  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
-This is the single reference for external bench wiring. Circuit A and Circuit B use the same PSU1 and the same physical K1. Circuit C (STM32/interface PCB/driver signals and E-stop monitoring) will be documented separately. The agreed bench routing concept adds six internal X8 signal disconnect terminals; see [bench setup Rev 0.4](bench_setup.md#x8--internal-signal-disconnecttest-interface). X8 is not a safety disconnect and does not change A/B. No PCB layout or firmware change is implied.
+This is the single reference for external bench wiring. Circuit A and Circuit B use the same PSU1 and the same physical K1. Circuit C is now documented below at schematic-derived interface level; actual assembly and monitoring design remain pending. The agreed bench routing concept adds six internal X8 signal disconnect terminals; see [bench setup Rev 0.5](bench_setup.md#x8--internal-signal-disconnecttest-interface). X8 is not a safety disconnect and does not change A/B. No PCB layout or firmware change is implied.
 
 ## Procurement update — 2026-12-28
 
@@ -188,6 +188,104 @@ D1 is integrated across K1 coil. All K1 contacts and the coil are one contactor.
 
 This is the temporary test wiring only. Rtest candidate for initial voltage-only check: 47 kΩ ≥0.25 W with suitable working-voltage rating; approximately 0.511 mA and 0.0123 W at 24 V, combined nominal coil/load current about 110.5 mA. The previous 1 kΩ ≥2 W load remains a possible later resistive-load test. The 47 kΩ check does not establish reliable contact switching at rated load or driver inrush suitability. Confirm actual load, temperature/mounting, supply current limit and output-energy behavior, protection and DC control contact suitability before energizing. Disconnect both DC pairs from Mean Well and physically isolate all other supplies. TB6600, motor, interface PCB and USB remain disconnected. Resolve S2/S3/K1 identity discrepancies before power-on. Do not rely on F1/F2 to clear a current-limited fault. See verification plan for pre-power gate and test sequence.
 
+## C — Embedded control and monitoring
+
+**Status:** Schematic-derived connector allocation; physical board, harness and firmware reconciliation pending. No power-on or driver connection authorized. Source: active KiCad top-level `swexai_ctrl.kicad_sch` and connected `power.kicad_sch`, `mcu_interface.kicad_sch`, `motioncontrol.kicad_sch`, `inputs.kicad_sch`, `temperature.kicad_sch` at baseline commit `1c1abcb35532b6f7c719e6e6395de19e10588bfc` under [hardware/kicad/swexai_ctrl](../../../../hardware/kicad/swexai_ctrl). Pin assignments traced from schematic symbols and wires, not from historical backup sheets; actual PCB layout/assembly and connector orientation not independently checked. Wire identifiers below are proposed new harness identifiers, not evidence of installed wiring.
+
+### C1 — Power and ground domains
+
+```text
+   PC USB -> NUCLEO-F446RE
+                   |
+          verified MCU power header
+                   |
+       J13:1  +3V3 | J13:2 +5V_CONTROL
+       J13:3  GND_LOGIC
+                   |
+             SWEXAI-CTRL
+      +------------+------------------+
+      | Logic: MCU, U10, MAX31865     |
+      | Separate isolated field I/O   |
+      +------------+------------------+
+                   |
+          J_24V_INPUT1:1 +24V_IN
+          J_24V_INPUT1:2 GND_FIELD
+                   |
+             independent Korad
+                   24 V
+```
+
+PCB power sheet: J_24V_INPUT1 feeds PCB F1 (distinct from external F1), protection and U21; U21 generates +5V_FIELD referenced to GND_FIELD. Motion U10 and J12_1 positive terminals use +5V_CONTROL referenced to GND_LOGIC, **not +5V_FIELD**. J_5V_INPUT1 and J13:2/3 are connected to the same logic +5V_CONTROL/GND_LOGIC nets. Use one reviewed 5 V source path only; the proposed USB-powered NUCLEO-to-J13 path requires confirmation of the correct NUCLEO header, power configuration, direction, current budget and no backfeed. Leave J_5V_INPUT1 unwired under that option. No separate unreviewed 5 V feed. J13:1 receives 3.3 V from the reviewed MCU supply path. Do not equate carrier connector pin numbering with NUCLEO CN header pin numbering. No deliberate bridge between GND_LOGIC and GND_FIELD, or between independent Mean Well and Korad returns.
+
+| Wire | From | To | Status |
+|---|---|---|---|
+| W20 | Independent Korad +24 V | J_24V_INPUT1:1 | Proposed |
+| W21 | Independent Korad return | J_24V_INPUT1:2 | Proposed |
+| W22 | NUCLEO verified 3.3 V output | J13:1 | MCU header/current budget pending |
+| W23 | NUCLEO verified 5 V supply path | J13:2 | USB power configuration/current budget pending |
+| W24 | NUCLEO logic GND | J13:3 | Header pin pending |
+
+The Korad must not simultaneously be the A+B test supply and an allegedly independent C field supply. For C-only testing physically isolate A+B. For later A+B+C operation the agreed arrangement uses Mean Well for A/B and Korad for C; no combined powered test authorized.
+
+### C2 — Theta-axis stepper interface
+
+U10 ULN2803A sinks the optocoupler input currents of the driver, with positive terminals connected to the logic 5 V rail. The exact TB6600 unit's input ratings, pulse timing, inversion, ENA semantics, backfeed behavior and USB/logic current budget are unqualified. Never treat ENA or X8 as a safety-rated disconnect.
+
+| Wire | J12_1 pin | PCB net/function | U10 output | TB6600 signal | Future X8 |
+|---|---:|---|---|---|---|
+| W25 | 1 | +5V_CONTROL | — | PUL+ | X8:1 |
+| W26 | 2 | STEP sink | 18 | PUL- | X8:2 |
+| W27 | 3 | +5V_CONTROL | — | DIR+ | X8:3 |
+| W28 | 4 | DIR sink | 17 | DIR- | X8:4 |
+| W29 | 5 | +5V_CONTROL | — | ENA+ | X8:5 |
+| W30 | 6 | ENA sink | 16 | ENA- | X8:6 |
+
+Future cabinet X8 is optional for bench diagnostic routing and procurement remains deferred. Do not join the three pairs via an external jumper. J12_2 transfer axis is unused on standalone V1, all pins disconnected.
+
+Carrier MCU interface J14:1 STEP, :2 DIR, :3 ENA (theta); :4 STEP, :5 DIR, :6 ENA (transfer). These correspond to schematic logic labels and U10 inputs 1–6. Actual NUCLEO GPIO/harness and firmware timer configuration are a separate verification activity; no assumption that old PA5/PB3 experiments establish the final mapping.
+
+### C3 — Digital inputs and E-stop monitoring
+
+Each connector J2–J9 has pin 1 field input and pin 2 GND_FIELD; each input uses the isolated PC817 circuit. Normal/active polarity at MCU must be verified, not inferred from old software labels.
+
+| Connector | Pin 1 | Pin 2 | MCU interface |
+|---|---|---|---|
+| J2 | FIELD_ESTOP_SW | GND_FIELD | J15:1 LOGIC_ESTOP |
+| J3 | FIELD_COVER_SW | GND_FIELD | J15:2 LOGIC_COVER_SW |
+| J4 | FIELD_START_BTN | GND_FIELD | J15:3 LOGIC_START_BTN |
+| J5 | FIELD_STOP_BTN | GND_FIELD | J15:4 LOGIC_STOP_BTN |
+| J6 | FIELD_HOME_AXISA | GND_FIELD | J15:5 LOGIC_HOME_AXISA |
+| J7 | FIELD_HOME_TRANSFER | GND_FIELD | J15:6 LOGIC_HOME_TRANSFER |
+| J8 | FIELD_BATTER_LOW | GND_FIELD | J15:7 LOGIC_BATTER_LOW |
+| J9 | FIELD_SPARE_DI | GND_FIELD | J15:8 LOGIC_SPARE_DI |
+
+E-stop monitoring: use a separate suitably rated NC contact or a reviewed equivalent architecture supplying J2:1 from the protected C field supply in the healthy state; J2:2 is the field return. **Not yet wired.** Existing S2:11–12 is allocated to B, S2:23–24 is NO and remains unwired. Do not reuse the B contact or bridge separate supplies. Reserve W31/W32 for the future independent monitoring contact path; precise terminals and protected +24 V connection remain open. No bypass of FAULT_ESTOP. K1 auxiliary status alone would not prove S2 state.
+
+J6 proximity sensor: candidate existing PNP NC 10–30 V sensor. Proposed W33 protected field +24 V to sensor supply, W34 GND_FIELD to sensor return, W35 sensor output to J6:1. J6:2 is the field return, not a sensor positive supply. Confirm actual sensor model, lead functions (do not guess from color), accessible rated protected +24 V tap, current and polarity before wiring. Leave sensor disconnected in C01.
+
+### C4 — PT100 temperature interface
+
+J18 schematic trace: :1 U11 FORCE+ (pin 8); :2 FORCE2 and RTDIN+ (pins 9/10); :3 RTDIN- and FORCE- (pins 11/12). Proposed 3-wire PT100 assignment W36/W37 to J18:1/:2 on the same RTD end and W38 to J18:3 opposite end, subject to physical sensor lead identification and MAX31865 three-wire topology/configuration review. No sensor lead color assumption or thermal qualification. J17 SPI/control harness: :1 TEMP_DRDY, :2 SPI1_MISO, :3 TEMP_CS, :4 SPI1_SCK, :5 SPI1_MOSI, :6 GND_LOGIC. Actual NUCLEO pin mapping and 3-wire acquisition verification pending. No heater connection. J10/J11 outputs remain disconnected in C01; detailed output use and load ratings are separate design work.
+
+## A+B+C — System integration overview (not an installation drawing)
+
+```text
+ PSU1 Mean Well (one common output)
+   5/3 -> F1 -> S1 -> K1 main -> DRV1 motor power -> M1
+   6/4 -> F2 -> S2 NC -> S3 NO / K1 AUX -> K1 coil
+                              |
+             same physical K1, mechanical coupling
+
+ PC USB -> NUCLEO -> SWEXAI-CTRL logic J13/J14/J15/J17
+ Korad independent -> J_24V_INPUT1 field domain
+ SWEXAI-CTRL J12_1 -> DRV1 STEP/DIR/ENA input pairs
+ J2 <- independent E-stop NC monitoring path (unresolved)
+ J6 <- proximity sensor (pending)
+ J18 <- PT100 (pending)
+```
+
+A/B power interruption is independent of firmware; J2 is monitoring only. No joined independent supply returns assumed. This overview is the proposed integration configuration, not evidence of approved assembly. Current gate: C01 unpowered checks only; motor and heater power OFF. Existing terminal identity hold, F1/F2 qualification and DEV-001 remain applicable.
+
 ## Component baseline and qualification
 
 | Ref | Item | Status / requirement |
@@ -235,7 +333,7 @@ BC-B01…B09 are operator-reported PASS for preliminary coil-only functional che
 - S1 does not drop K1 in this topology. Stored driver energy and motor inertia mean power removal is not necessarily immediate motion stop.
 - Separate PCB/logic supplies can remain live after motor power interruption. No backfeed or unintended movement may occur.
 - Before any powered motor test: resolve the above hazards for the bench risk assessment, qualify the actual DC switching/protection components, validate independent stop and restart behavior, guard moving parts, and satisfy the existing [verification plan](../verification/rev0.1/SWEXAI_HW_VTP_001_v0.1.md). Keep TB6600 motor power OFF until these gates are met. Mains/heating wiring is outside this document.
-- Circuit C is pending; J2 E-stop monitoring is not itself a hardware power interruption.
+- Circuit C pin allocation documented; physical wiring and independent J2 monitoring remain pending. J2 monitoring is not a hardware power interruption.
 
 **Release disposition: NOT APPROVED.** This reference replaces inconsistent conceptual A/B drawings for the bench, without claiming physical implementation or safety validation.
 
