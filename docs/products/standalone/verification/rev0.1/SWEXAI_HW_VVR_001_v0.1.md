@@ -323,3 +323,21 @@ Operator flags missing labels and reports “s3 11-12, 23-24”. Reference schem
 ### 3Q.2. Combined test supply configuration (2026-12-30)
 
 Operator reports sharing the 24 V Korad output between both circuits. Record as configuration information only; shared supply matches BC-A02 concept. Actual isolation, current limit, load and terminal identity remain to be confirmed. No powered-test result claimed. Mean Well and other sources must remain physically disconnected for the proposed test; no TB6600 or motor connection.
+
+## 3R. Combined A+B voltage-state verification — reported PASS (2026-12-30)
+
+Operator reports “F1 3A, F2 10A 32 V DC. Test passed”. Interpret as aggregate PASS for BC-A02.1…A02.8; BC-B11 diagnostic included in prior procedure but exact result not separately stated. Shared Korad 24 V reported earlier; requested 0.200 A limit and 47 kΩ dummy load. No actual current/mode or individual voltage readings, resistor rating or reconfirmation of isolation, terminal identity and pre-power review supplied. Actual F1 3 A (DC rating not separately confirmed) and F2 10 A / 32 V DC supersede earlier reported values, not qualified. Record evidence without asserting all prerequisites were met.
+
+| Test | Expected state, aggregate reported matched | Status |
+|---|---|---|
+| BC-A02.1 | K1 OFF; load near 0 V | PASS |
+| BC-A02.2 | K1 OFF; load near 0 V | PASS |
+| BC-A02.3 | K1 ON; load near supply voltage | PASS |
+| BC-A02.4 | K1 held ON; load near supply voltage | PASS |
+| BC-A02.5 | K1 OFF; load near 0 V | PASS |
+| BC-A02.6 | K1 OFF; load near 0 V | PASS |
+| BC-A02.7 | K1 ON; load near supply voltage | PASS |
+| BC-A02.8 | K1 remains ON; load near 0 V | PASS |
+| BC-B11 | K1 held, load voltage returns on S1 ON as predicted; individual result unconfirmed | DIAGNOSTIC RECORDED |
+
+Preliminary A+B switching voltage-state sequence reported PASS only. 47 kΩ at 24 V represents about 0.511 mA, not a driver-load qualification. BC-B10 FAIL retained; DEV-001 applies, no safety acceptance. Neither installed fuse can be expected to clear faults at 0.200 A source limit; F2 10 A is not a qualified permanent coil fuse and exceeds nominal Mean Well 6.25 A output. F1 part/DC rating/inrush coordination and both holders remain open. Next: complete Circuit C reference and unpowered checks; resolve existing terminal identity discrepancy and protection review before further energized work. No motor or TB6600 authorization. BC-P07 remains PARTIAL. Disconnect Korad. Release NOT APPROVED.

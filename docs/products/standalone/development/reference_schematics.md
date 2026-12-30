@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.18 | **Date:** 2026-12-30  
+**Document:** SWEXAI-BC V0.19 | **Date:** 2026-12-30  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -44,7 +44,7 @@ Use separate conductors from the four physical DC terminals; no external jumper 
              PSU1 — Mean Well HDR-150-24
                5 (+24 V)        3 (0 V)
                     |                 |
-                [F1 fuse]             |
+                [F1 3 A*]             |
                     |                 |
                 [S1 ON/OFF]           |
                     |                 |
@@ -84,7 +84,7 @@ Use separate conductors from the four physical DC terminals; no external jumper 
 ```text
                     PSU1:6 (+24 V)
                            |
-                       [F2 fuse]
+                       [F2 10 A*]
                            |
                   [S2 E-STOP 11-12 NC*]
                            |
@@ -134,7 +134,7 @@ Both branches use one Mean Well DC output. Physical pairs 5/3 and 6/4 are intern
             Circuit A                     Circuit B
            PSU1:5 +24 V                  PSU1:6 +24 V
                 | W01                         | W10
-               F1                            F2
+             F1 3 A*                    F2 10 A*
                 | W02                         | W11
                S1                        S2 11-12 NC
                 | W03                         |
@@ -164,7 +164,7 @@ D1 is integrated across K1 coil. All K1 contacts and the coil are one contactor.
                   |             |
                 W01            W10
                   |             |
-                 F1            F2
+              F1 3 A*      F2 10 A*
                   |             |
                  S1       S2 11-12 NC
                   |             |
@@ -193,10 +193,10 @@ This is the temporary test wiring only. Rtest candidate for initial voltage-only
 | Ref | Item | Status / requirement |
 |---|---|---|
 | PSU1 | Mean Well HDR-150-24, nominal 24 V / 6.25 A | Existing; DC fault-current coordination required |
-| F1 / FH1 | Motor fuse and holder | Existing reported 10 A / 32 V DC Littelfuse 0287010.PXCN and 0FHA0002ZXJ holder; 5 A DC fuse Littelfuse 0287005.PXCN is a **provisional candidate**, not an approved replacement; purchase not confirmed |
+| F1 / FH1 | Motor fuse and holder | Actual F1 reported 3 A on 2026-12-30; F1 DC voltage rating, exact part and breaking capacity not separately confirmed. Prior 10 A / 32 V DC baseline superseded; 5 A candidate not selected. Verify actual holder and coordination before motor power. |
 | S1 | Würth 471006268142 manual rocker | Existing; reported 28 V DC / 10 A resistive; verify capacitive inrush and DC switching |
 | K1 | Schneider LC1D12BL, 24 V DC coil, 3 NO main, 1 NO + 1 NC aux | Purchased, operator-reported; qualify actual driver inrush, DC interruption, contact arrangement, contact failure and auxiliary rating |
-| F2 / FH2 | Independent control fuse and holder | Actual F2 reported 5 A / 32 V DC on 2026-12-29; exact part, breaking capacity and holder unconfirmed. 1 A Littelfuse 0287001.PXCN / 0FHA0002ZXJ remain provisional permanent candidates only; qualify using coil current, wire rating and source fault response. |
+| F2 / FH2 | Independent control fuse and holder | Actual F2 reported 10 A / 32 V DC on 2026-12-30, superseding 5 A / 32 V DC report; exact part, breaking capacity and holder unconfirmed. 1 A candidate remains provisional. 10 A is oversized for observed ~0.110 A coil current and cannot be assumed to protect the branch from a current-limited source. |
 | S2 | CNAOM LA38; 11–12 NC and 23–24 NO (operator-reported retest PASS) | Existing; photo shows Ui 440 V, Ith 10 A, AC-15/DC-13, GB/T 14048.5; DC-13 Ie 5 A operator-reported, provisionally at 24 V; applicable voltage/source and positive-opening unverified; second NC monitoring path pending |
 | S3 | Schneider ZB5AA3 + ZB5AZ101 (XB5AA31 equivalent), momentary 1 NO | Owned, operator-reported; verify assembly, contact and DC control-load rating |
 | D1 | Integrated bidirectional diode suppression in LC1D12BL | No separate component purchase; verify actual coil release time and stopping behavior |
@@ -204,7 +204,7 @@ This is the temporary test wiring only. Rtest candidate for initial voltage-only
 | M1 | STEPPERONLINE 23HS32-4004S NEMA23 | Existing bench motor only; not production motor selection |
 | Wiring | Motor branch 1.5 mm²; control branch reported 1 mm (assumed 1.0 mm², previously proposed 0.75 mm²) | Confirm actual cross-section, conductor/insulation type and compatible terminations; motor size reported existing; protection review pending |
 
-External bench references F1/D1 are local to this drawing and are not the identically named PCB-mounted devices. See [component inventory](electrical_components_and_purpose.md). The existing 10 A fuse must not be represented as an approved 5 A installation; neither rating is qualified for the current-limited PSU. Validate fuse time-current behavior and breaking rating against available fault current, conductor limits and driver inrush.
+External bench references F1/D1 are local to this drawing and are not the identically named PCB-mounted devices. See [component inventory](electrical_components_and_purpose.md). Actual F1 3 A and F2 10 A / 32 V DC are operator-reported test hardware, not approved protection selections. Neither will clear a sustained fault limited to 0.200 A. F1 DC voltage rating not separately confirmed. Validate fuse time-current behavior and breaking rating against available fault current, conductor limits and driver inrush.
 
 ## Normal operating sequence
 
@@ -226,7 +226,7 @@ With S1 ON and all components functional: PSU on → K1 OFF; press RESET → K1 
 | BC-B10 | Hold RESET while releasing E-STOP | Known design limitation: K1 can re-energize; fails monitored-reset objective |
 | BC-B11 | Cycle S1 while K1 held | Known limitation: driver supply can return without RESET; assess restart hazard |
 
-BC-B01…B09 are operator-reported PASS for preliminary coil-only functional checks, including pre-existing open-circuit checks and restoration (2026-12-29). BC-B10 operator explicitly confirms K1 energizes on E-stop release while RESET is held; monitored-reset objective FAIL (RST-01 open; production redesign deferred under DEV-001); BC-B11 is deferred to a separate reviewed Circuit A harmless-load evaluation or design analysis. See the [verification report](../verification/rev0.1/SWEXAI_HW_VVR_001_v0.1.md). No loaded or safety validation is implied. For the initial coil-only test, use an isolated Korad 24 V / 0.200 A arrangement only after protection and contact-rating review; see verification plan. F2 5 A is not a qualified permanent control fuse, nor effective fault-clearing protection at a 0.200 A current limit. Verify contacts using appropriate isolated continuity measurements or safe voltage measurements; do not use resistance mode on energized wiring.
+BC-B01…B09 are operator-reported PASS for preliminary coil-only functional checks, including pre-existing open-circuit checks and restoration (2026-12-29). BC-B10 operator explicitly confirms K1 energizes on E-stop release while RESET is held; monitored-reset objective FAIL (RST-01 open; production redesign deferred under DEV-001); BC-B11 included in the reported A+B aggregate test pass; exact voltage/K1 state not separately confirmed, diagnostic only; restart limitation remains open. See the [verification report](../verification/rev0.1/SWEXAI_HW_VVR_001_v0.1.md). No loaded or safety validation is implied. For the initial coil-only test, use an isolated Korad 24 V / 0.200 A arrangement only after protection and contact-rating review; see verification plan. F2 10 A is not a qualified permanent control fuse, nor effective fault-clearing protection at a 0.200 A current limit. Verify contacts using appropriate isolated continuity measurements or safe voltage measurements; do not use resistance mode on energized wiring.
 
 ## Safety holds and limitations
 
@@ -242,3 +242,7 @@ BC-B01…B09 are operator-reported PASS for preliminary coil-only functional che
 ## Development scope decision — DEV-001 (2026-12-29)
 
 See [ADR-007](adr/ADR-007.md#dev-001--stage-limited-deferral-of-rst-01-implementation-2026-12-29). Production monitored-reset implementation deferred, not waived. Continue unpowered Circuit A work and reviewed isolated harmless-load checks without TB6600. Motor power holds unchanged pending actual bench risk review and pre-power qualification; only a guarded uncoupled motor may be considered under a separately reviewed development deviation. No coupled machine or production release on this basis.
+
+## A+B verification result and actual fuse ratings (2026-12-30)
+
+BC-A02.1…A02.8 operator-reported PASS (aggregate) with shared Korad and planned 47 kΩ dummy load. BC-B11 diagnostic interpreted provisionally as matching predicted S1-cycle behavior, not safety acceptance. Actual F1 3 A and F2 10 A / 32 V DC reported; asterisks on fuse ratings denote unqualified bench hardware. Exact current/mode, voltage readings, F1 DC rating, actual load/isolated setup and terminal identity review not separately confirmed. Both fuses oversized relative to proposed 0.200 A lab current limit. F2 10 A is unsuitable to assume effective control-branch protection on a 6.25 A nominal supply; review appropriate smaller DC-rated protection and source coordination. Next: Circuit C documentation and unpowered checks; powered integration and motion remain blocked pending existing gates. See verification report.

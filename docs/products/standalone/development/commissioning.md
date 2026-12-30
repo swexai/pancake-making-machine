@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.29 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.30 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -17,20 +17,22 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | K1 coil activation BC-P06 | PASS for basic coil activation/release; three cycles at 24 V, CV, mean 0.110 A; review pending |
 | K1 dry-contact transfer BC-P06B | PASS (preliminary only) after operator correction: loose probing on 3L2–4T2; initial observation retained; loaded switching unqualified |
 | Circuit B assembly BC-P07 | PARTIAL; wired and BC-P07A unpowered paths reported PASS; F2 5 A / 32 V DC and control wire 1 mm (assumed 1 mm²) reported; protection/configuration review pending |
-| Relay tests BC-B01…B11 | BC-B01…B09 operator-reported PASS for preliminary coil-only checks; BC-B10 operator explicitly confirms K1 ON on E-stop release with RESET held; monitored-reset objective FAIL; implementation deferred under DEV-001; BC-B11 deferred to separate Circuit A evaluation; protection/rating review remains open |
+| Relay tests BC-B01…B11 | BC-B01…B09 operator-reported PASS for preliminary coil-only checks; BC-B10 operator explicitly confirms K1 ON on E-stop release with RESET held; monitored-reset objective FAIL; implementation deferred under DEV-001; BC-B11 aggregate diagnostic report recorded; exact state unconfirmed, restart limitation open; protection/rating review remains open |
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
-| Circuit A harmless-load check BC-A02 | NEXT: combined A+B pre-power review; candidate Korad-only 47 kΩ voltage-check wiring in V0.18; BC-B11 pending |
-| C interfaces and monitoring | Pending completion |
+| Circuit A harmless-load check BC-A02 | BC-A02.1…A02.8 operator-reported PASS; BC-B11 diagnostic recorded; actual F1 3 A / F2 10 A 32 V DC; protection/identity review open |
+| C interfaces and monitoring | NEXT: consolidate Circuit C schematic and pin assignments, unpowered checks only pending review |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
 Before powered motion: qualify actual DC switch/relay/fuse coordination, stop behavior, stuck reset/welded contact hazards and restart prevention; verify monitoring and ENA polarity, guard movement, and satisfy verification plan. Do not bypass FAULT_ESTOP. Use isolated continuity measurement only on de-energized circuits. Follow the formal test plan for method and record actual results with configuration and instruments.
 
-Next: complete BC-P01 and document actual fuse part/breaking rating and holder, wire cross-section/termination and mounting details, and contact DC operational ratings (S2 DC-13 5 A operator-reported; applicability at 24 V and source verification open); apply [DEV-001 in ADR-007](adr/ADR-007.md): keep RST-01 OPEN but defer production redesign; BC-A01 unpowered continuity reported PASS; next resolve S3 terminal identity discrepancy and confirm actual F1/holder and wire details and prepare BC-A02 reviewed isolated harmless-load check, including BC-B11. Complete Circuit C and firmware checks separately. A guarded uncoupled bare-motor test requires its own competent pre-power risk review; no motor authorization from the deferral. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
+Next: complete BC-P01 and document actual fuse part/breaking rating and holder, wire cross-section/termination and mounting details, and contact DC operational ratings (S2 DC-13 5 A operator-reported; applicability at 24 V and source verification open); apply [DEV-001 in ADR-007](adr/ADR-007.md): keep RST-01 OPEN but defer production redesign; BC-A01 unpowered continuity reported PASS; BC-A02 aggregate PASS reported; next consolidate Circuit C wiring and unpowered checks, resolve S3 terminal identity and review actual F1/F2 protection. BC-B11 diagnostic remains limited. Complete Circuit C and firmware checks separately. A guarded uncoupled bare-motor test requires its own competent pre-power risk review; no motor authorization from the deferral. Firmware regression can proceed with motion power disconnected. Powered motion remains blocked until its own prerequisites are satisfied. Procure and assemble the permanent cabinet only after P1 passes; safety-critical mounting, protection and guarding must not be deferred.
 
 **PSU1 wiring allocation (2026-12-29):** Owner agrees A uses 5 (+V)/3 (-V), B uses 6 (+V)/4 (-V); see [reference V0.16](reference_schematics.md). Separate terminal pairs on one common output. Verify markings before connection; no new test result or power-on authorization. S3 identity hold and BC-A02 prerequisites remain open.
 
 **BC-A02 configuration report (2026-12-30):** Operator reports sharing one 24 V Korad output between A and B. This agrees with the proposed temporary arrangement in reference V0.17. Energization state, 0.200 A current limit, physical disconnection of other supplies, distribution/termination, dummy-load suitability and other pre-power prerequisites have not been independently confirmed. Terminal identity discrepancy remains open. No new test result or power-on authorization.
 
 **BC-A02 readiness report (2026-12-30):** Operator reports ready after discussion of 47 kΩ load. Use 47 kΩ, at least 0.25 W and suitable voltage rating, as the candidate for preliminary voltage-state verification only. Actual resistor rating, all terminal identity checks and other pre-power prerequisites remain to be verified; readiness is not a test result or a safety approval.
+
+**Actual fuse update (2026-12-30):** F1 3 A (DC voltage rating not separately stated); F2 10 A / 32 V DC. Supersedes earlier reported values. Exact parts/holders and protection coordination open. Do not energize further until review; disconnect Korad after test. See reference V0.19 and verification report.

@@ -1,6 +1,6 @@
 # SWEXAI Injera Making Machine — Electrical Components and Their Purpose
 
-**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.10 · **Date:** 2026-12-29  
+**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.11 · **Date:** 2026-12-30  
 **Scope:** Standalone/home-use V1, current electrical bench commissioning with NEMA23, and future industrial V2 differences  
 **Status:** Engineering inventory / working reference; **not a released BOM, circuit approval or safety certification**
 
@@ -12,7 +12,7 @@ This guide answers **what each electrical component is, why the machine needs it
 
 The repository's historical [POC BOM](../../../specs/POC_HARDWARE_BOM.md) contains early concepts (including a batter pump and direct NEMA23 V1 motor). The **current architecture supersedes those concepts** for standalone V1: *gravity-fed batter, no pump in V1*, and a **smaller NEMA17 under evaluation for V1 production**; the acquired NEMA23 remains the **bench commissioning motor**. See [ADR-004](../../../adr/ADR-004.md).
 
-**Current bench wiring reference (2026-12-29):** See [SWEXAI-BC V0.16 — Bench commissioning reference schematics](reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
+**Current bench wiring reference (2026-12-29):** See [SWEXAI-BC V0.19 — Bench commissioning reference schematics](reference_schematics.md) for Circuits A and B, including the shared Mean Well motor/relay supply, separate Korad PCB test supply, K1 main/auxiliary/coil connections, proposed fuse ratings and safety holds. The overview below is a broader system-level architecture, not the current point-to-point bench wiring.
 
 ## 2. Functional electrical architecture
 
@@ -54,7 +54,7 @@ The repository's historical [POC BOM](../../../specs/POC_HARDWARE_BOM.md) contai
 |---|---|---|---|
 | **Mean Well HDR-150-24** | AC-to-24 V DC DIN-rail power supply (~150 W, nominal 6.25 A) | Converts mains into 24 V DC for motor driver and protected field branches; **does not** by itself guarantee downstream fault protection | **Existing**, motor branch wired but OFF during current tests; mains installation and protections require review |
 | **Korad adjustable bench PSU** | Current-limited laboratory DC supply | Controlled, low-current PCB rail checks; not the final product supply | **Existing**, used for 24 V rail and 5 V diagnostic work |
-| **Littelfuse 0287010.PXCN** | ATO automotive blade fuse, **10 A, 32 V DC** (reported) | Sacrificial overcurrent protection for motor-power wiring against certain faults | **Existing** on TB6600 branch; **coordination with 6.25 A limited PSU is not qualified**; 10 A fuse may not trip on some overloads |
+| **Littelfuse 0287010.PXCN** | ATO automotive blade fuse, **10 A, 32 V DC** (reported) | Sacrificial overcurrent protection for motor-power wiring against certain faults | **Historical motor branch fuse**; current F1 reported 3 A, current F2 reported 10 A / 32 V DC; exact installed part identities unconfirmed. Coordination not qualified |
 | **Littelfuse 0FHA0002ZXJ** | Inline ATO fuse holder | Mechanical/electrical mounting of DC fuse | **Existing**; connection/assembly checked, environmental and conductor ratings pending |
 | **Würth 471006268142** | Manual rocker ON/OFF switch, reported **28 V DC / 10 A resistive** | Routine operator power switching / service isolation of TB6600 motor branch | **Existing**, unpowered OFF=OL / ON≈0.03 Ω; capacitive-driver inrush and safety-stop suitability **not established** |
 | **CNAOM LA38 mushroom actuator; reported 11–12 / 23–24** | Latching red pushbutton; twist-to-release | Operator emergency-stop **command**; 11–12 NC, 23–24 NO (operator-reported retest PASS); J2 monitoring needs a separate suitable NC path | **Existing**; contact-type retest reported PASS (BC-P05-R1); labels `Ui=440 V`, `Ith=10 A`, `AC-15/DC-13` **do not establish a 24 V DC capacitive motor-load switching rating** |
@@ -163,7 +163,7 @@ The reference designators below are taken from the repository's [PCB-derived BOM
 | S3 ZB5AA3 + ZB5AZ101 | **Owned** | Confirm physical assembly and NO contact behavior |
 | K1 LC1D12BL | **Purchased** | Validate DC making/breaking, capacitive inrush, contact configuration, failure modes and reset circuit |
 | D1 integrated K1 suppression | **Included** | Confirm release time; no separate D1 or relay socket |
-| F1 / F2 / FH2 | **F2 5 A / 32 V DC reported; qualification pending** | F1 0287005.PXCN (5 A), permanent F2 0287001.PXCN (1 A) and FH2 0FHA0002ZXJ remain provisional candidates; actual F2 part/breaking capacity and holder unconfirmed |
+| F1 / F2 / FH2 | **Actual F1 3 A; F2 10 A / 32 V DC reported 2026-12-30; qualification pending** | F1 DC voltage rating, installed fuse identities/breaking ratings and holder suitability open. Prior 5 A F1 and 1 A F2 candidates remain unqualified; F2 10 A must not be assumed suitable for coil-branch protection |
 | NEMA17 standalone production motor | **Do not purchase yet** | Validate motor running torque and mechanical sizing |
 | Heater, SSR, high-limit protection | **Not yet selected** | Define heater supply/load and thermal safety architecture |
 
@@ -197,3 +197,5 @@ The reference designators below are taken from the repository's [PCB-derived BOM
 **Terminal identity hold (2026-12-29):** Operator's latest report names S3 terminals 11–12 and 23–24; earlier reported S3 3–4 and S2 11–12/23–24. Retain historical allocation pending clarification, with no wiring change or power-on authorization. See reference schematic V0.15.
 
 **PSU1 terminal allocation (2026-12-29):** Agreed A: terminal 5 (+V), 3 (-V); B: terminal 6 (+V), 4 (-V). Shared 24 V output, combined 6.25 A nominal at 230 V AC; no independent outputs. [Manufacturer datasheet](https://www.mean-well.ru/uploads/files/datasheets/HDR-150-24.pdf). See [reference V0.16](reference_schematics.md). Physical verification and protection qualification remain open.
+
+**Latest actual fuse baseline (2026-12-30):** F1 3 A and F2 10 A / 32 V DC per operator. Supersedes earlier values, no approval. F1 voltage rating not separately confirmed; previous part numbers not assigned to the newly reported fuses. See V0.19 and verification report.
