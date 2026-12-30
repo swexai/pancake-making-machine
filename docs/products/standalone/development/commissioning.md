@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.42 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.43 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -58,3 +58,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **Known-load comparison (2026-12-31):** Direct Korad load current reported 0.009 A; DMM inserted reads .000 mA on 2m setting, wrong range for expected 9 mA. Series Korad reading not supplied. Repeat with 20 mA DC range, INPUT/COM, output off during changes; record both displays. C02B and PCB power hold unchanged.
 
 **Meter comparison repeat (2026-12-31):** DMM reports 0.00 mA after requested 20 mA range change. Actual range not separately confirmed, Korad current with meter in series still needed to distinguish open path from measurement/display fault. No PCB connected; C02B pre-power gate unchanged.
+
+**Meter series-current update (2026-12-31):** Korad reading corrected to 0.000 A with DMM in series (DMM 0.00 mA), versus direct-load 0.009 A. If output is enabled at 1 V in CV mode, suspect open/high-resistance series path. Confirm output state, lead seating, INPUT/COM and DC range. Optional separate path comparison using 10 A jack and matching DC 10 A range, with Korad output disabled before changes and unchanged 1 V/20 mA limit and 100 ohm load; observe Korad current, since DMM 10 A resolution may be insufficient. If fault persists remove instrument from service pending qualified assessment. C02B pre-power gate unchanged.
