@@ -364,3 +364,7 @@ Operator reports “5. BC-C01 — Unpowered verification - pass”. Interpret as
 | BC-C01.8 | J_24V_INPUT1:2 to J13:3: No sustained continuity (ground domains) | PASS |
 
 Preliminary connector continuity and ground-domain separation checks only, no insulation withstand or powered validation. Next BC-C02A standalone NUCLEO USB source verification; carrier hookup pending separate review. No motor or field power authorization.
+
+## 3U. BC-C02A standalone NUCLEO — rail checks reported PASS (2026-12-30)
+
+Operator reports “BC-C02A — NUCLEO standalone verification - pass, as expected” and using CN6 to power PCB. Record aggregate PASS for nominal 3.3 V and 5 V output checks. Individual readings, actual test header, JP1 and JP5 settings not separately reported; configuration record remains pending. Manufacturer CN6 mapping confirmed in UM1724 Rev17 Table19 p.48 and §7.5.4. CN6 adopted as harness reference in V0.25; exact ground pin and wiring remain unverified. No carrier hookup/current-budget qualification or confirmation of energized carrier state. Next C02B isolated harness and resistance checks. No new safety or power-on approval.

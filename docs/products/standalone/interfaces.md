@@ -4,7 +4,7 @@
 
 | Boundary | Contract / current evidence |
 |---|---|
-| MCU ↔ carrier | NUCLEO-F446RE; GPIO, PWM, SPI and power domains; actual MCU pin mapping pending reconciliation |
+| MCU ↔ carrier | NUCLEO-F446RE; GPIO, PWM, SPI and power domains; logic supply harness CN6:4 -> J13:1, CN6:5 -> J13:2, CN6:6 or :7 -> J13:3 (actual ground pin/harness pending); GPIO mapping pending |
 | Carrier ↔ TB6600 | J12_1 pins 1/2 PUL+/-, 3/4 DIR+/-, 5/6 ENA+/-; positives +5V_CONTROL, negatives U10 outputs 18/17/16; actual board, driver input current and ENA polarity not fully qualified |
 | Driver ↔ NEMA23 | A+/A− black/green; B+/B− red/blue, reported wiring; see schematic |
 | E-stop ↔ carrier | J2:1 FIELD_ESTOP_SW, :2 GND_FIELD. Separate suitable NC monitoring contact or reviewed alternative required; S2 second contact is NO; unresolved. Not hardware stop |

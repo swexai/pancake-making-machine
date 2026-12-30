@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.35 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.36 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -21,7 +21,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
 | Circuit A harmless-load check BC-A02 | BC-A02.1…A02.8 operator-reported PASS; BC-B11 diagnostic recorded; actual F1 3 A / F2 10 A 32 V DC; protection/identity review open |
-| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A standalone NUCLEO USB source verification NEXT; carrier connection and monitoring pending |
+| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1/JP5 details pending; BC-C02B unpowered CN6 harness and resistance checks NEXT; current budget and monitoring pending |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
@@ -44,3 +44,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **BC-C01 result (2026-12-30):** All eight unpowered checks reported PASS in aggregate. Individual readings and setup not separately recorded. Next BC-C02A on NUCLEO alone, carrier and all other circuits disconnected; no motor/field power. C02B carrier hookup not authorized until its review. See reference V0.23 and VTP.
 
 **Power selection accepted (2026-12-30):** [ADR-009](adr/ADR-009.md) records normal USB-powered NUCLEO -> J13 supply, alternate J_5V_INPUT1 disconnected. BC-C02A remains next, with NUCLEO alone. C02B current budget, harness and backfeed review remain open; no new test result.
+
+**C02A result (2026-12-30):** Operator reports standalone test PASS as expected and CN6 in use. Actual rail readings and JP1/JP5 settings not separately reported. CN6 mapping verified against ST UM1724 and recorded in reference V0.25. Next C02B unpowered checks and current-budget review; do not energize carrier yet. No PCB/firmware changes.

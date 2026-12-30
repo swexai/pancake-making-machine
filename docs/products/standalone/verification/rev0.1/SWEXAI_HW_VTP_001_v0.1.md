@@ -240,3 +240,20 @@ Operator reports J2/J6 absent. Hold C01.1/.2 pending physical revision/footprint
 BC-C01.1–.8 aggregate operator PASS reported; see VTL/VVR. No full isolation or safety qualification. For C02A, disconnect SWEXAI-CTRL, all external harnesses, Korad, Mean Well, TB6600 and motor from NUCLEO. Confirm actual MB1136 NUCLEO-F446RE and pin numbering. With USB disconnected, inspect JP5 (USB position 1–2) and JP1 (record fitted or open; do not change blindly); verify against [ST UM1724 Rev 17](https://www.st.com/resource/en/user_manual/um1724-stm32-nucleo64-boards-mb1136-stmicroelectronics.pdf) sections 7.5.1, 7.5.4 and Table 29. Attach insulated DMM connections with power off, DC voltage mode; use PC USB only. C02A.1 measure CN7:16 to CN7:20, nominal 3.3 V; C02A.2 measure CN7:18 to CN7:20, nominal 5 V. Record actual voltages, jumper configuration and LD3 state. Unplug USB before moving connections. Stop on abnormal voltage, failed power indication, heating or uncertain pin identification. Approximate nominal values are diagnostic expectations, not formal tolerance qualification. No current-mode probing across supply. This check is on unmodified standalone NUCLEO only and does not authorize powering carrier or motor. C02B requires review of actual carrier power-net resistance/shorts, harness, 3.3/5 V current budget (USB total 300 mA max JP1 open, 100 mA max fitted), sequencing/backfeed and protection before connection; no second 5 V source. A/B isolation and safety holds unchanged.
 
 **C02 configuration decision (2026-12-30):** Owner accepts [ADR-009](../../development/adr/ADR-009.md). Normal logic path J13 only, alternate J_5V_INPUT1 disconnected. C02A standalone rail checks next; C02B review gate unchanged. This is a configuration decision, not a result.
+
+### BC-C02B — CN6 harness and carrier pre-power checks (2026-12-30)
+
+C02A standalone rail checks reported PASS; actual JP1/JP5 positions pending. User reports CN6 in use. [ST UM1724 Rev 17](https://www.st.com/resource/en/user_manual/um1724-stm32-nucleo64-boards-mb1136-stmicroelectronics.pdf) Table 19 p.48 and §7.5.4 p.23 confirm CN6:4 3.3 V, :5 5 V, :6/:7 GND. Supersede CN7 harness proposal with CN6 as current reference. Keep USB, Korad, Mean Well, TB6600, motor and all other harnesses disconnected. Verify absence of voltage. Remove three-wire power harness at both ends, test end-to-end continuity by identified connector positions; confirm all three wires mutually isolated. On isolated carrier measure settled resistance across J13:1–3, :2–3, :1–2; record actual values (capacitor charging/semiconductor paths possible; no arbitrary resistance PASS threshold). Stop if near-zero sustained resistance or unclear pin identification. No powered carrier test under this step.
+
+| ID | Test | Criterion |
+|---|---|---|
+| BC-C02B.1 | W22: CN6:4 end to J13:1 end | Continuity |
+| BC-C02B.2 | W23: CN6:5 end to J13:2 end | Continuity |
+| BC-C02B.3 | W24: actual CN6:6 or :7 end to J13:3 end | Continuity; record ground pin |
+| BC-C02B.4 | All three isolated wire pairs | No continuity between wires |
+| BC-C02B.5 | Isolated carrier J13:1 to :3 | Record settled resistance |
+| BC-C02B.6 | Isolated carrier J13:2 to :3 | Record settled resistance |
+| BC-C02B.7 | Isolated carrier J13:1 to :2 | Record settled resistance |
+| BC-C02B.8 | JP1, JP5, J_5V_INPUT1 | Record actual settings; alternate input disconnected |
+
+Review measured resistance, actual NUCLEO total available current, regulator and carrier peak/static consumption, sequencing/backfeed, protection and harness before any powered carrier check. J_5V_INPUT1 remains unused. Motor/field power hold unchanged.
