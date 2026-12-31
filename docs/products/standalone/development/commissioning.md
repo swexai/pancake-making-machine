@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.52 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.53 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -21,7 +21,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
 | Circuit A harmless-load check BC-A02 | BC-A02.1…A02.8 operator-reported PASS; BC-B11 diagnostic recorded; actual F1 3 A / F2 10 A 32 V DC; protection/identity review open |
-| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 USB mode reported; BC-C02B.1–.8 preliminary PASS reported; PB.1 standalone current 46 mA reported (other observations pending); USB budget, sequencing/backfeed and protection review open; monitoring pending |
+| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 USB mode reported; BC-C02B.1–.8 preliminary PASS reported; PB.1 corrected standalone current 57 mA via protected USB breakout (other observations pending); USB budget, sequencing/backfeed and protection review open; monitoring pending |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
@@ -78,3 +78,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **BC-C02-PB.1 partial result (2026-12-31):** Operator reports 46 mA. Assuming this is total standalone NUCLEO USB input current (not JP6 MCU-only current), difference to 300 mA ceiling is 254 mA at that observation, and nominal utilization 15.3%. No validated worst-case or spare rail capacity inferred. Record observation; PB.1 remains incomplete until measurement method, USB voltage, idle/observed maximum over stated interval, LD3 and normal enumeration confirmed. Carrier and all other circuits remain disconnected per procedure. PB.2 regulator/USB load budget, startup, sequencing/backfeed and protection review still open. No new carrier energization approval.
 
 **BC-C02-PB.1 measurement method clarification (2026-12-31):** Operator reports modified USB cable with DMM in series in red conductor and red probe toward PC. Prior 46 mA retained, no new reading. Conditional on verified VBUS identity, intact other conductors, COM toward NUCLEO and correct DC current configuration, this is a total USB input-current measurement rather than JP6 MCU-only measurement. Modified cable is a deviation from planned data-pass-through meter method; do not authorize further powered use of exposed/unqualified wiring. Disconnect USB before changes; use intact cable and suitable data-pass-through meter or reviewed protected breakout. Actual instrument/range, insulation/strain relief, voltage at load, observation interval/maximum, LD3 and enumeration remain unconfirmed. Meter burden voltage can alter operating point. PB.1 remains incomplete; PB.2 and carrier power gate unchanged.
+
+**BC-C02-PB.1 corrected observation (2026-12-31):** Operator corrects current to 57 mA and confirms protected USB breakout used. Supersedes 46 mA as the baseline and clarifies the test arrangement; previous entries preserved as history. Assuming total standalone USB VBUS current, utilization is 19% of 300 mA, nominal difference 243 mA (81%), and nominal input power 0.285 W at 5 V (voltage not measured/reported). Preliminary combined subtotal 63.14 mA (57 + 3.5 + 2.64 + approximately zero unloaded 5 V control branch), before additional GPIO/RTD bias/startup and margin; not a worst-case budget. Exact breakout, instrument/range, load-side USB voltage, idle versus maximum over observation interval, LD3 and normal USB enumeration remain unconfirmed. PB.1 remains incomplete and PB.2 review open. No carrier energization approval.
