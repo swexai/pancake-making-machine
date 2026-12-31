@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.49 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.50 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -72,3 +72,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **BC-C02B.4 result (2026-12-31):** Operator reports PASS after instruction to check all three disconnected wire pairs W22–W23, W22–W24, W23–W24. Record aggregate preliminary PASS; individual readings and actual isolated setup not independently confirmed. Seven of eight C02B checks now reported PASS. C02B.8 remains open: confirm J_5V_INPUT1 disconnected and actual CN6 ground pin (6 or 7); JP1 open and JP5 USB selection previously reported. USB budget, sequencing/backfeed and protection review remain required before carrier energization. No change to other holds.
 
 **BC-C02B.8 result (2026-12-31):** Operator reports CN6 pin 6 and J_5V_INPUT1 disconnected, labeling the message C02B.4. Interpreted as C02B.8 configuration closure, not a repeat isolation test. JP1 open and JP5 USB mode previously confirmed, assumed unchanged. W24 allocation CN6:6 -> J13:3 confirmed by operator. All eight C02B checks now recorded as preliminary PASS, with independent review pending. Next establish standalone NUCLEO USB baseline and carrier 3.3/5 V current budget, including regulator/upstream limits, transient margin, sequencing/backfeed and protection review. Keep carrier disconnected from NUCLEO and all sources until review; no new powered carrier or motor authorization.
+
+**Power-budget review initiated (2026-12-31):** BC-C02-PB.1 standalone NUCLEO USB baseline is the next measurement; see VTP. PCB layout net review at becc1a3 shows eight 10 kΩ +3V3 pull-ups and MAX31865 VDD/DVDD, and +5V_CONTROL feeding motion connector positive terminals only (besides supply connectors). Preliminary load inventory recorded in VTP; not a measured result or a completed worst-case budget. USB data-pass-through meter availability unknown. No carrier power-on approval; confirm input states, sequencing/backfeed, protection and margin before hookup.
