@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.59 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.60 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -21,7 +21,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
 | Circuit A harmless-load check BC-A02 | BC-A02.1…A02.8 operator-reported PASS; BC-B11 diagnostic recorded; actual F1 3 A / F2 10 A 32 V DC; protection/identity review open |
-| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 USB mode reported; BC-C02B.1–.8 preliminary PASS reported; PB.1 preliminary baseline and communication PASS (57 mA stable, 5.04 V, LD3 ON; interval/maximum unrecorded); PB.2 restricted logic-only budget review conditional; BC-C02-L1 setup checks NEXT; monitoring pending |
+| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 USB mode reported; BC-C02B.1–.8 preliminary PASS reported; PB.1 preliminary baseline and communication PASS (57 mA stable, 5.04 V, LD3 ON; interval/maximum unrecorded); PB.2 restricted logic-only budget review conditional; BC-C02-L1 57.4 mA, 3.3 V, 5.01 V, stable/no abnormal heating reported; preparation and communication closure pending; monitoring pending |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
@@ -92,3 +92,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **PB.2 restricted review (2026-12-31):** 57 mA baseline plus proposed 20 mA isolated carrier allowance = 77 mA planning total. Review actual PCB nets and ST/MAX31865 limits in VTP. No GPIO or external supplies for first logic rail test. MAX31865 inputs require defined states; temporary 10–47k CS pull-up and separate SCLK/SDI pull-downs proposed. Conditional BC-C02-L1 test only after physical setup verified, stop on >100 mA sustained display or abnormal behavior. No integrated budget or powered test result. All field/motor holds remain.
 
 **Streamlined test execution (2026-12-31):** Retain USB single-source ADR-009. Execute related checks as one group and report/commit once per group; do not repeat completed checks unless configuration changes or anomalies occur. Next BC-C02-L1 combined preparation and isolated logic-rail test as specified in VTP (including temporary U11 input bias, 100 mA displayed diagnostic stop threshold, all signal/field/driver connections absent). Subsequent grouped L2/C03–C08/ABC01 stages remain conditional on their reviews; no new result or general power authorization. No hardware design change.
+
+**BC-C02-L1 grouped partial result (2026-12-31):** Operator reports 57.4 mA, 5.01 V, 3.3 V, stable and no abnormal heating. Interpret voltages as J13:2–3 and J13:1–3 respectively, pending confirmation. Both nominal rails and displayed current meet provisional diagnostic criteria. Difference from prior standalone baseline 57 mA is +0.4 mA (apparent incremental USB current, not a resolved measurement of PCB branch consumption; tester uncertainty/operating-point variation unknown). Nominal difference to 300 mA ceiling is 242.6 mA, not qualified spare rail capacity or transient margin. L1.1/.2/.3/.6 preliminary passes; stability qualitative only, 30 s/observed max and USB voltage not separately supplied; L1.5 communication and LD3 state pending. Confirm reviewed preparation (three U11 bias resistors, J13-only connection, all external power/signal/field/driver harnesses disconnected, no sustained near-short) and probe points. End test with USB disconnected. No L2 or field/motor power authorization until L1 closure and relevant review. No repetition of already satisfactory measurements solely for reporting cadence.
