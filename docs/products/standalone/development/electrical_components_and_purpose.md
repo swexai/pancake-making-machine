@@ -1,6 +1,6 @@
 # SWEXAI Injera Making Machine — Electrical Components and Their Purpose
 
-**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.14 · **Date:** 2026-12-31  
+**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.15 · **Date:** 2026-12-31  
 **Scope:** Standalone/home-use V1, current electrical bench commissioning with NEMA23, and future industrial V2 differences  
 **Status:** Engineering inventory / working reference; **not a released BOM, circuit approval or safety certification**
 
@@ -205,3 +205,5 @@ The reference designators below are taken from the repository's [PCB-derived BOM
 **Bench instrument update (2026-12-31):** Operator reports using a UNI-T meter (UT131D presumed from procurement discussion) and measuring 8.98 mA on independent Test 2. Functional current-path check passed at this point; not a calibration or safety-rating qualification. Temporary low-voltage bench instrument after basic function cross-checks. Schneider IMT23002 remains suspect; fuse replacement/repair not confirmed. Brymen BM235 remains a recommended future instrument, purchase not confirmed.
 
 **USB power tester (2026-12-31):** Operator provided [KJ-KayJI 2-in-1 USB tester, ASIN B07X3HST7V](https://www.amazon.com/dp/B07X3HST7V), identified as J7-C in a [third-party instruction manual](https://manuals.plus/asin/B07X3HST7V). Treated as identification of current bench tester; physical model marking not independently verified. Used for preliminary standalone NUCLEO power measurements (57 mA, 5.04 V reported). Voltage/current/power display supported; transparent USB data pass-through, low-current uncertainty and calibration not established. Verify communication in actual setup; no high-voltage use or transient qualification implied.
+
+**USB tester functional update (2026-12-31):** Operator reports PASS after requested standalone NUCLEO serial command check through tester. Data communication functional in reported setup; USB speed/protocol coverage, exact tester marking and measurement accuracy not qualified.
