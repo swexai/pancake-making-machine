@@ -1,6 +1,6 @@
 # SWEXAI Injera Making Machine — Electrical Components and Their Purpose
 
-**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.12 · **Date:** 2026-12-30  
+**Document:** SWEXAI-HW-COMP-001 · **Revision:** 0.13 · **Date:** 2026-12-31  
 **Scope:** Standalone/home-use V1, current electrical bench commissioning with NEMA23, and future industrial V2 differences  
 **Status:** Engineering inventory / working reference; **not a released BOM, circuit approval or safety certification**
 
@@ -201,3 +201,5 @@ The reference designators below are taken from the repository's [PCB-derived BOM
 **Latest actual fuse baseline (2026-12-30):** F1 3 A and F2 10 A / 32 V DC per operator. Supersedes earlier values, no approval. F1 voltage rating not separately confirmed; previous part numbers not assigned to the newly reported fuses. See V0.19 and verification report.
 
 **Logic supply decision (2026-12-30):** [ADR-009](adr/ADR-009.md) accepts USB-powered NUCLEO via J13 as normal development source; J_5V_INPUT1 reserved for separately reviewed alternative mode, normally disconnected. No hardware rework or new purchase; power budget pending.
+
+**Bench instrument update (2026-12-31):** Operator reports using a UNI-T meter (UT131D presumed from procurement discussion) and measuring 8.98 mA on independent Test 2. Functional current-path check passed at this point; not a calibration or safety-rating qualification. Temporary low-voltage bench instrument after basic function cross-checks. Schneider IMT23002 remains suspect; fuse replacement/repair not confirmed. Brymen BM235 remains a recommended future instrument, purchase not confirmed.

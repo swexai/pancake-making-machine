@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.45 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.46 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -64,3 +64,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **Alternate current-path result (2026-12-31):** Korad 0.009 A reported on requested 10 A jack/range test, matching direct-load baseline. PASS for current conduction only; low-current INPUT path remains suspect, not an established fuse or internal component failure. DMM current accuracy not established. Remove suspect meter from service pending qualified assessment; use a known-good meter for remaining C02B checks and a data-pass-through USB power meter for total NUCLEO current. C02B pre-power and budget review remain open; no PCB energization authorization.
 
 **Instrument recovery decision (2026-12-31):** Operator intends to replace the suspect DMM current-input fuse and purchase a reliable multimeter. Fuse failure is not established (continuity previously reported); replacement must be the exact manufacturer-approved type including voltage, speed, dimensions and breaking capacity, with instrument disconnected and serviced per manufacturer instructions. No repair or purchase confirmed. Retest the isolated known-load circuit before returning the instrument to service; use a verified instrument for BC-C02B. Carrier energization and USB budget review remain pending.
+
+**Replacement meter result (2026-12-31):** Operator repeats independent Test 2 with UNI-T and reports 8.98 mA, consistent with earlier 0.009 A Korad baseline. BC-C02-I-METER-05 preliminary functional PASS for this current point only. Exact model (UT131D presumed), range and concurrent supply readings not separately confirmed. Resume BC-C02B unpowered harness/resistance checks using UNI-T after basic voltage/resistance/continuity cross-checks. Schneider remains out of service pending repair/verification; no need to delay unpowered PCB work solely for fuse replacement. Carrier power budget and all power-on gates remain open.
