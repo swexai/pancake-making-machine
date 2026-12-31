@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.57 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.58 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -21,7 +21,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
 | Circuit A harmless-load check BC-A02 | BC-A02.1…A02.8 operator-reported PASS; BC-B11 diagnostic recorded; actual F1 3 A / F2 10 A 32 V DC; protection/identity review open |
-| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 USB mode reported; BC-C02B.1–.8 preliminary PASS reported; PB.1 preliminary baseline and communication PASS (57 mA stable, 5.04 V, LD3 ON; interval/maximum unrecorded); PB.2 USB budget, sequencing/backfeed and protection review NEXT; monitoring pending |
+| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 USB mode reported; BC-C02B.1–.8 preliminary PASS reported; PB.1 preliminary baseline and communication PASS (57 mA stable, 5.04 V, LD3 ON; interval/maximum unrecorded); PB.2 restricted logic-only budget review conditional; BC-C02-L1 setup checks NEXT; monitoring pending |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
@@ -88,3 +88,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **BC-C02-PB.1 instrument identification (2026-12-31):** Operator supplied [Amazon ASIN B07X3HST7V](https://www.amazon.com/dp/B07X3HST7V), KJ-KayJI 2-in-1 USB digital tester (J7-C per [third-party manual](https://manuals.plus/asin/B07X3HST7V)). Interpreted as identifying the tester already used; no new measurement or confirmation of physical model marking. Product voltage/current/power functions are relevant to baseline test; transparent USB data pass-through and low-current accuracy not established by reviewed listing. Verify normal USB enumeration and existing serial response through tester, with carrier disconnected. Previous corrected 57 mA, 5.04 V, stable current and LD3 ON retained. Observation interval/maximum, instrument uncertainty, budget/sequence review and carrier power gate remain open.
 
 **BC-C02-PB.1 communication result (2026-12-31):** Operator reports PASS after requested M0 serial command check with standalone NUCLEO through USB tester. Treat as operator-reported functional communication PASS, not independently verified response text. Together with 57 mA stable, 5.04 V and LD3 ON, accept preliminary standalone baseline for PB.2 engineering review; formal observation duration/min/max and measurement uncertainty remain open. No startup or worst-case margin demonstrated. Next PB.2 carrier rail/GPIO load accounting, supply sequencing/backfeed and protection review. Carrier remains disconnected pending review; no power authorization. Historical partial records retained.
+
+**PB.2 restricted review (2026-12-31):** 57 mA baseline plus proposed 20 mA isolated carrier allowance = 77 mA planning total. Review actual PCB nets and ST/MAX31865 limits in VTP. No GPIO or external supplies for first logic rail test. MAX31865 inputs require defined states; temporary 10–47k CS pull-up and separate SCLK/SDI pull-downs proposed. Conditional BC-C02-L1 test only after physical setup verified, stop on >100 mA sustained display or abnormal behavior. No integrated budget or powered test result. All field/motor holds remain.
