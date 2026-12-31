@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.58 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.59 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -90,3 +90,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **BC-C02-PB.1 communication result (2026-12-31):** Operator reports PASS after requested M0 serial command check with standalone NUCLEO through USB tester. Treat as operator-reported functional communication PASS, not independently verified response text. Together with 57 mA stable, 5.04 V and LD3 ON, accept preliminary standalone baseline for PB.2 engineering review; formal observation duration/min/max and measurement uncertainty remain open. No startup or worst-case margin demonstrated. Next PB.2 carrier rail/GPIO load accounting, supply sequencing/backfeed and protection review. Carrier remains disconnected pending review; no power authorization. Historical partial records retained.
 
 **PB.2 restricted review (2026-12-31):** 57 mA baseline plus proposed 20 mA isolated carrier allowance = 77 mA planning total. Review actual PCB nets and ST/MAX31865 limits in VTP. No GPIO or external supplies for first logic rail test. MAX31865 inputs require defined states; temporary 10–47k CS pull-up and separate SCLK/SDI pull-downs proposed. Conditional BC-C02-L1 test only after physical setup verified, stop on >100 mA sustained display or abnormal behavior. No integrated budget or powered test result. All field/motor holds remain.
+
+**Streamlined test execution (2026-12-31):** Retain USB single-source ADR-009. Execute related checks as one group and report/commit once per group; do not repeat completed checks unless configuration changes or anomalies occur. Next BC-C02-L1 combined preparation and isolated logic-rail test as specified in VTP (including temporary U11 input bias, 100 mA displayed diagnostic stop threshold, all signal/field/driver connections absent). Subsequent grouped L2/C03–C08/ABC01 stages remain conditional on their reviews; no new result or general power authorization. No hardware design change.
