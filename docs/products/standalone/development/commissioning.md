@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.48 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.49 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -21,7 +21,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
 | Circuit A harmless-load check BC-A02 | BC-A02.1…A02.8 operator-reported PASS; BC-B11 diagnostic recorded; actual F1 3 A / F2 10 A 32 V DC; protection/identity review open |
-| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 USB mode reported; BC-C02B.1–.7 preliminary PASS reported; .8 configuration closure NEXT; current budget and monitoring pending |
+| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 USB mode reported; BC-C02B.1–.8 preliminary PASS reported; USB current budget, sequencing/backfeed and protection review NEXT; monitoring pending |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
@@ -70,3 +70,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **BC-C02B partial result (2026-12-31):** Operator reports .1–.3 PASS and .5–.7 OL. Record six preliminary passes (continuity or no-low-resistance screening only); OL is out of selected range, not proof of infinite resistance, isolation withstand or valid rail routing. Unpowered isolated setup and UNI-T use assumed from preceding instructions; exact range, probe polarity, settling and basic meter cross-checks not separately reported. Next .4 all three disconnected wire pairs (W22–W23, W22–W24, W23–W24) must show no continuity; .8 confirm J_5V_INPUT1 disconnected and actual CN6 ground pin (6 or 7), with JP1 open and JP5 USB selection already reported, reconfirm if changed. USB current budget, sequencing/backfeed and protection review still required before carrier energization. Keep all power disconnected for remaining unpowered tests.
 
 **BC-C02B.4 result (2026-12-31):** Operator reports PASS after instruction to check all three disconnected wire pairs W22–W23, W22–W24, W23–W24. Record aggregate preliminary PASS; individual readings and actual isolated setup not independently confirmed. Seven of eight C02B checks now reported PASS. C02B.8 remains open: confirm J_5V_INPUT1 disconnected and actual CN6 ground pin (6 or 7); JP1 open and JP5 USB selection previously reported. USB budget, sequencing/backfeed and protection review remain required before carrier energization. No change to other holds.
+
+**BC-C02B.8 result (2026-12-31):** Operator reports CN6 pin 6 and J_5V_INPUT1 disconnected, labeling the message C02B.4. Interpreted as C02B.8 configuration closure, not a repeat isolation test. JP1 open and JP5 USB mode previously confirmed, assumed unchanged. W24 allocation CN6:6 -> J13:3 confirmed by operator. All eight C02B checks now recorded as preliminary PASS, with independent review pending. Next establish standalone NUCLEO USB baseline and carrier 3.3/5 V current budget, including regulator/upstream limits, transient margin, sequencing/backfeed and protection review. Keep carrier disconnected from NUCLEO and all sources until review; no new powered carrier or motor authorization.

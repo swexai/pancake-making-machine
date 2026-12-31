@@ -1,6 +1,6 @@
 # SWEXAI — Bench Commissioning Reference Schematics
 
-**Document:** SWEXAI-BC V0.25 | **Date:** 2026-12-30  
+**Document:** SWEXAI-BC V0.26 | **Date:** 2026-12-31  
 **Scope:** Current standalone V1 development bench, NEMA23/TB6600 only.  
 **Status:** Reference topology established; hardware qualification pending. **NOT APPROVED for powered motor commissioning or production use.**
 
@@ -223,7 +223,7 @@ PCB power sheet: J_24V_INPUT1 feeds PCB F1 (distinct from external F1), protecti
 | W21 | Independent Korad return | J_24V_INPUT1:2 | Proposed |
 | W22 | NUCLEO CN6:4 (3.3 V) | J13:1 | MCU header/current budget pending |
 | W23 | NUCLEO CN6:5 (5 V) | J13:2 | USB power configuration/current budget pending |
-| W24 | NUCLEO CN6:6 (GND; :7 equivalent) | J13:3 | Header pin pending |
+| W24 | NUCLEO CN6:6 (GND) | J13:3 | Operator-confirmed pin; continuity PASS reported |
 
 The Korad must not simultaneously be the A+B test supply and an allegedly independent C field supply. For C-only testing physically isolate A+B. For later A+B+C operation the agreed arrangement uses Mean Well for A/B and Korad for C; no combined powered test authorized.
 
@@ -360,3 +360,5 @@ BC-C01.1–.8 aggregate PASS reported. [ST UM1724 Rev 17](https://www.st.com/res
 ### C02 CN6 harness allocation — operator update (2026-12-30)
 
 Operator reports BC-C02A PASS as expected and using CN6 rather than CN7 to power carrier. [ST UM1724 Rev 17](https://www.st.com/resource/en/user_manual/um1724-stm32-nucleo64-boards-mb1136-stmicroelectronics.pdf) Table 19 (p.48), §7.5.4 (p.23) confirms CN6:4 +3.3 V, :5 +5 V, :6/:7 GND. Adopt CN6 as current harness reference; earlier CN7 option is electrically equivalent but not the reported connector in use. W22 CN6:4 -> J13:1; W23 CN6:5 -> J13:2; W24 CN6:6 (or :7, record actual) -> J13:3. Actual end-to-end pin allocation not yet measured. J_5V_INPUT1 remains disconnected under ADR-009. Standalone rail results aggregate PASS; exact voltages and JP1/JP5 actual settings not separately provided. USB current ceiling remains 100/300 mA according to JP1, including board and extensions; 3.3 V regulator U4 500 mA maximum also subject to upstream budget. C02B unpowered harness and rail resistance review next. No carrier energization approval.
+
+**CN6 configuration confirmation (2026-12-31):** W22 CN6:4 -> J13:1 (+3.3 V); W23 CN6:5 -> J13:2 (+5 V); W24 CN6:6 -> J13:3 (GND). Operator confirms actual ground pin 6 and J_5V_INPUT1 disconnected. Previous JP1 open and JP5 USB mode reports assumed unchanged. BC-C02B.1–.8 preliminary PASS reported; no carrier power authorization pending current-budget, sequencing/backfeed and protection review. No hardware design change.
