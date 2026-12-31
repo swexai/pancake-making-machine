@@ -1,6 +1,6 @@
 # Bench commissioning — plan and status
 
-**Rev:** 0.46 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
+**Rev:** 0.47 | **Status:** Active working plan; operator-reported results tracked in formal verification records.
 
 Use [reference schematics](reference_schematics.md) and [verification plan/log/report](../verification/rev0.1/README.md). Formal evidence is authoritative; this page is navigation, not a second result log. Follow the [development roadmap](roadmap.md) and P1 procurement gate; permanent cabinet procurement is deferred until basic system verification passes.
 
@@ -21,7 +21,7 @@ Use [reference schematics](reference_schematics.md) and [verification plan/log/r
 | Circuit A unpowered check BC-A01 | BC-A01.1…A01.7 operator-reported PASS for unpowered continuity; configuration review pending |
 | Circuit B terminal identity | OPEN: latest S3 11–12 / 23–24 report conflicts with prior S3 3–4 / S2 11–12 / 23–24; resolve before energizing |
 | Circuit A harmless-load check BC-A02 | BC-A02.1…A02.8 operator-reported PASS; BC-B11 diagnostic recorded; actual F1 3 A / F2 10 A 32 V DC; protection/identity review open |
-| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 details pending; BC-C02B unpowered CN6 harness and resistance checks NEXT; current budget and monitoring pending |
+| C interfaces and monitoring | BC-C01.1–.8 operator-reported PASS; BC-C02A rail checks aggregate PASS; JP1 open confirmed; JP5 details pending; BC-C02B.1–.3 continuity and .5–.7 OL reported; .4 wire-pair isolation and .8 configuration closure NEXT; current budget and monitoring pending |
 | Powered motion / speed / acceleration | BLOCKED |
 | Sensors, integration and heater | Pending; separate safety gates |
 
@@ -66,3 +66,5 @@ Next: complete BC-P01 and document actual fuse part/breaking rating and holder, 
 **Instrument recovery decision (2026-12-31):** Operator intends to replace the suspect DMM current-input fuse and purchase a reliable multimeter. Fuse failure is not established (continuity previously reported); replacement must be the exact manufacturer-approved type including voltage, speed, dimensions and breaking capacity, with instrument disconnected and serviced per manufacturer instructions. No repair or purchase confirmed. Retest the isolated known-load circuit before returning the instrument to service; use a verified instrument for BC-C02B. Carrier energization and USB budget review remain pending.
 
 **Replacement meter result (2026-12-31):** Operator repeats independent Test 2 with UNI-T and reports 8.98 mA, consistent with earlier 0.009 A Korad baseline. BC-C02-I-METER-05 preliminary functional PASS for this current point only. Exact model (UT131D presumed), range and concurrent supply readings not separately confirmed. Resume BC-C02B unpowered harness/resistance checks using UNI-T after basic voltage/resistance/continuity cross-checks. Schneider remains out of service pending repair/verification; no need to delay unpowered PCB work solely for fuse replacement. Carrier power budget and all power-on gates remain open.
+
+**BC-C02B partial result (2026-12-31):** Operator reports .1–.3 PASS and .5–.7 OL. Record six preliminary passes (continuity or no-low-resistance screening only); OL is out of selected range, not proof of infinite resistance, isolation withstand or valid rail routing. Unpowered isolated setup and UNI-T use assumed from preceding instructions; exact range, probe polarity, settling and basic meter cross-checks not separately reported. Next .4 all three disconnected wire pairs (W22–W23, W22–W24, W23–W24) must show no continuity; .8 confirm J_5V_INPUT1 disconnected and actual CN6 ground pin (6 or 7), with JP1 open and JP5 USB selection already reported, reconfirm if changed. USB current budget, sequencing/backfeed and protection review still required before carrier energization. Keep all power disconnected for remaining unpowered tests.
