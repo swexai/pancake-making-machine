@@ -349,7 +349,7 @@ int main(void)
 
   char buffer[128];
   uint16_t length = snprintf(buffer, sizeof(buffer),
-	  "%s","Welcome to YASMIN"
+	  "%s","Welcome to YASMIN\r\n"
   );
 
   HAL_UART_Transmit(&huart2, (uint8_t*)buffer, length, 100);
