@@ -47,11 +47,11 @@ static void commissioning_max31865_read_config(void)
     HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
 
     if (status == HAL_OK) {
-        uart_printf("BENCH RTD: MAX31865 config (0x00) = 0x%02X; "
-                    "SPI transfer OK; device response not yet proven.\r\n",
+        uart_printf("\r\nBENCH RTD: MAX31865 config (0x00) = 0x%02X; "
+                    "SPI transfer OK; device response not yet proven.\r\n\r\n",
                     (unsigned int)rx[1]);
     } else {
-        uart_printf("BENCH RTD: SPI transfer failed (HAL status %u).\r\n",
+        uart_printf("\r\nBENCH RTD: SPI transfer failed (HAL status %u).\r\n\r\n",
                     (unsigned int)status);
     }
 }
@@ -87,11 +87,11 @@ static void commissioning_max31865_write_read_test(void)
 {
     uint8_t before = 0xFFU, during = 0xFFU, after = 0xFFU;
     if (!commissioning_max31865_reg_read(0x00U, &before)) {
-        uart_printf("BENCH RTDTEST: FAIL reading initial config.\r\n");
+        uart_printf("\r\nBENCH RTDTEST: FAIL reading initial config.\r\n\r\n");
         return;
     }
     if (before != 0x00U) {
-        uart_printf("BENCH RTDTEST: ABORT initial config 0x%02X (expected 0x00).\r\n",
+        uart_printf("\r\nBENCH RTDTEST: ABORT initial config 0x%02X (expected 0x00).\r\n\r\n",
                     (unsigned int)before);
         return;
     }
@@ -99,7 +99,7 @@ static void commissioning_max31865_write_read_test(void)
     bool read_ok = write_ok && commissioning_max31865_reg_read(0x00U, &during);
     bool restore_ok = commissioning_max31865_reg_write(0x00U, before);
     bool verify_ok = restore_ok && commissioning_max31865_reg_read(0x00U, &after);
-    uart_printf("BENCH RTDTEST: initial=0x%02X, test=0x%02X, restored=0x%02X; %s.\r\n",
+    uart_printf("\r\nBENCH RTDTEST: initial=0x%02X, test=0x%02X, restored=0x%02X; %s.\r\n\r\n",
                 (unsigned int)before, (unsigned int)during, (unsigned int)after,
                 (write_ok && read_ok && during == 0x10U &&
                  restore_ok && verify_ok && after == before) ? "PASS" : "FAIL");
@@ -348,10 +348,10 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     if (length == 4 && memcmp(buffer, "M100", 4) == 0) {
         if (commissioning_step_start(COMMISSIONING_PULSE_TICKS,
                                      COMMISSIONING_MAX_RUN_MS)) {
-            uart_printf("BENCH STEP: PB3/TIM2_CH2 100 Hz, 10 us HIGH; "
-                        "automatic stop after 10 s. MOTOR SUPPLY OFF.\r\n");
+            uart_printf("\r\nBENCH STEP: PB3/TIM2_CH2 100 Hz, 10 us HIGH; "
+                        "automatic stop after 10 s. MOTOR SUPPLY OFF.\r\n\r\n");
         } else {
-            uart_printf("BENCH STEP: refused (safety fault or timer error).\r\n");
+            uart_printf("\r\nBENCH STEP: refused (safety fault or timer error).\r\n\r\n");
         }
     } else if (length == 5 && memcmp(buffer, "MTEST", 5) == 0) {
         /* Meter-friendly PWM diagnostic ONLY: 100 Hz, 5 ms HIGH, 5 ms LOW.
@@ -359,20 +359,20 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
         if (commissioning_step_start(COMMISSIONING_TIMER_HZ /
                                      (2U * COMMISSIONING_STEP_HZ),
                                      COMMISSIONING_MAX_RUN_MS)) {
-            uart_printf("BENCH MTEST: PB3 100 Hz, 50%% duty; "
-                        "10 s max. MOTOR 24 V OFF.\r\n");
+            uart_printf("\r\nBENCH MTEST: PB3 100 Hz, 50%% duty; "
+                        "10 s max. MOTOR 24 V OFF.\r\n\r\n");
         } else {
             /* Report the blocking condition without clearing or bypassing the
              * physical E-stop latch. No STEP output is generated. */
             if (!safety_all_systems_ok() ||
                 g_system_state.current_mode == MODE_ESTOP) {
-                uart_printf("BENCH MTEST: BLOCKED; faults=0x%08lX, PA0=%u, mode=%u. "
-                            "E-stop remains latched; motor power OFF.\r\n",
+                uart_printf("\r\nBENCH MTEST: BLOCKED; faults=0x%08lX, PA0=%u, mode=%u. "
+                            "E-stop remains latched; motor power OFF.\r\n\r\n",
                             (unsigned long)safety_get_fault_flags(),
                             (unsigned int)(HAL_GPIO_ReadPin(ESTOP_GPIO_Port, ESTOP_Pin) == GPIO_PIN_SET),
                             (unsigned int)g_system_state.current_mode);
             } else {
-                uart_printf("BENCH MTEST: FAILED to start TIM2_CH2 PWM.\r\n");
+                uart_printf("\r\nBENCH MTEST: FAILED to start TIM2_CH2 PWM.\r\n\r\n");
             }
         }
 #else
@@ -382,9 +382,9 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     if (length == 4 && memcmp(buffer, "MRUN", 4) == 0) {
         if (commissioning_step_start(COMMISSIONING_PULSE_TICKS,
                                      COMMISSIONING_MOTOR_RUN_MS)) {
-            uart_printf("MOTOR TEST: 100 Hz, 10 us STEP, 2 s maximum.\r\n");
+            uart_printf("\r\nMOTOR TEST: 100 Hz, 10 us STEP, 2 s maximum.\r\n\r\n");
         } else {
-            uart_printf("MOTOR TEST: refused (safety fault or timer error).\r\n");
+            uart_printf("\r\nMOTOR TEST: refused (safety fault or timer error).\r\n\r\n");
         }
 #endif
     } else if (length == 4 && memcmp(buffer, "RTD?", 4) == 0) {
@@ -399,36 +399,36 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
         commissioning_enable_test_stop();
         if (!safety_all_systems_ok() ||
             g_system_state.current_mode == MODE_ESTOP) {
-            uart_printf("BENCH EN: refused (safety fault).\r\n");
+            uart_printf("\r\nBENCH EN: refused (safety fault).\r\n\r\n");
         } else {
             commissioning_enable_test_started_ms = HAL_GetTick();
             commissioning_enable_test_active = true;
             HAL_GPIO_WritePin(THETA_EN_GPIO_Port, THETA_EN_Pin, GPIO_PIN_SET);
-            uart_printf("BENCH EN: PB5 HIGH / U10 pin 16 LOW expected; "
-                        "5s max. DRIVER ENA DISCONNECTED, 24V OFF.\r\n");
+            uart_printf("\r\nBENCH EN: PB5 HIGH / U10 pin 16 LOW expected; "
+                        "5s max. DRIVER ENA DISCONNECTED, 24V OFF.\r\n\r\n");
         }
     } else if (length == 3 && memcmp(buffer, "EN0", 3) == 0 &&
                !SWEXAI_MOTOR_TEST_ENABLED) {
         commissioning_enable_test_stop();
-        uart_printf("BENCH EN: PB5 LOW / U10 pin 16 released.\r\n");
+        uart_printf("\r\nBENCH EN: PB5 LOW / U10 pin 16 released.\r\n\r\n");
     } else if (length == 2 && memcmp(buffer, "M0", 2) == 0) {
         commissioning_step_stop();
         commissioning_enable_test_stop();
-        uart_printf("BENCH STEP: STOPPED (PB3 forced LOW).\r\n");
+        uart_printf("\r\nBENCH STEP: STOPPED (PB3 forced LOW).\r\n\r\n");
     } else if (length == 1 && buffer[0] == '?') {
 #if SWEXAI_MOTOR_TEST_ENABLED
-        uart_printf("MOTOR COMMISSIONING: MRUN=100 Hz/2s, M0=STOP. "
-                    "MTEST disabled. HARDWIRED E-STOP REQUIRED.\r\n");
+        uart_printf("\r\nMOTOR COMMISSIONING: MRUN=100 Hz/2s, M0=STOP. "
+                    "MTEST disabled. HARDWIRED E-STOP REQUIRED.\r\n\r\n");
 #else
-        uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
+        uart_printf("\r\nUNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
                     "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI read, RTDTEST=write/read. "
-                    "MOTOR 24V OFF.\r\n");
+                    "MOTOR 24V OFF.\r\n\r\n");
 #endif
     } else {
 #if SWEXAI_MOTOR_TEST_ENABLED
-        uart_printf("MOTOR MODE: rejected. Use MRUN, M0 or ?.\r\n");
+        uart_printf("\r\nMOTOR MODE: rejected. Use MRUN, M0 or ?.\r\n\r\n");
 #else
-        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, EN1, EN0, M0, RTD?, RTDTEST or ?.\r\n");
+        uart_printf("\r\nBENCH ONLY: rejected. Use M100, MTEST, EN1, EN0, M0, RTD?, RTDTEST or ?.\r\n\r\n");
 #endif
     }
     return;
