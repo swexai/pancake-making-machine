@@ -110,6 +110,102 @@ static void commissioning_max31865_write_read_test(void)
 }
 
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+/* Independent continuous-mode sensor diagnostic. USB only; no real thermal
+ * control, motor or heater. Keep the 50 Hz filter unchanged until auto mode
+ * has been disabled. A fault or SPI error ends the observation early. */
+static void commissioning_max31865_auto_test(void)
+{
+    const uint8_t bias_config = 0x91U;
+    const uint8_t auto_config = 0xD1U;
+    uint8_t before = 0xFFU, check = 0xFFU, fault = 0xFFU;
+    unsigned int samples = 0U, usable = 0U;
+    bool running = false;
+    bool initial_read = commissioning_max31865_reg_read(0x00U, &before);
+    if (!initial_read || before != 0x00U) {
+        uart_printf("BENCH RTDAUTO: ABORT initial read=%s config=0x%02X; expected 0x00.\r\n",
+                    initial_read ? "OK" : "FAIL", (unsigned int)before);
+        return;
+    }
+
+    /* Clear latched faults, select 3-wire/50 Hz, enable bias and settle. */
+    bool bw = commissioning_max31865_reg_write(0x00U, bias_config | 0x02U);
+    vTaskDelay(pdMS_TO_TICKS(20U) + 1U);
+    bool br = commissioning_max31865_reg_read(0x00U, &check);
+    uart_printf("RTDAUTO BIAS: W=%d R=%d CFG=0x%02X\r\n",
+                (int)bw, (int)br, (unsigned int)check);
+    if (bw && br && check == bias_config) {
+        bool aw = commissioning_max31865_reg_write(0x00U, auto_config);
+        check = 0xFFU;
+        bool ar = commissioning_max31865_reg_read(0x00U, &check);
+        running = aw && ar && check == auto_config;
+        uart_printf("RTDAUTO START: W=%d R=%d CFG=0x%02X\r\n",
+                    (int)aw, (int)ar, (unsigned int)check);
+    }
+
+    if (running) {
+        uint32_t started = HAL_GetTick();
+        for (unsigned int n = 0U; n < 10U; ++n) {
+            vTaskDelay(pdMS_TO_TICKS(1000U) + 1U);
+            check = fault = 0xFFU;
+            bool cr = commissioning_max31865_reg_read(0x00U, &check);
+            if (!cr || check != auto_config) {
+                uart_printf("RTDAUTO: STOP config read=%d CFG=0x%02X\r\n",
+                            (int)cr, (unsigned int)check);
+                running = false;
+                break;
+            }
+            uint8_t tx[3] = {0x01U, 0xFFU, 0xFFU};
+            uint8_t rx[3] = {0U, 0U, 0U};
+            HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
+            HAL_StatusTypeDef status =
+                HAL_SPI_TransmitReceive(&hspi1, tx, rx, sizeof(tx), 100U);
+            HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
+            bool fr = commissioning_max31865_reg_read(0x07U, &fault);
+            uint16_t word = ((uint16_t)rx[1] << 8) | rx[2];
+            uint16_t raw = word >> 1;
+            float resistance = (float)raw * RTD_REFERENCE_OHM / 32768.0f;
+            ++samples;
+            uart_printf("RTDAUTO SAMPLE %u: t=%lu ms CFG=0x%02X HAL=%u RAW=%u R=%.2f ohm FLAG=%u F_READ=%d F=0x%02X\r\n",
+                        samples, (unsigned long)(HAL_GetTick() - started),
+                        (unsigned int)check, (unsigned int)status, (unsigned int)raw,
+                        resistance, (unsigned int)(word & 1U), (int)fr, (unsigned int)fault);
+            if (status != HAL_OK || !fr || fault != 0U || (word & 1U) != 0U) {
+                running = false;
+                break;
+            }
+            /* A non-saturated plausible resistance is diagnostic evidence,
+             * not proof of freshness or calibration (DRDY is not monitored). */
+            if (resistance >= 99.0f && resistance <= 213.0f) {
+                ++usable;
+            }
+        }
+    }
+
+    /* First exit auto mode while preserving filter and wire configuration,
+     * with bias disabled; then restore the original idle configuration.
+     * Always attempt final shutdown, even if an earlier transaction failed. */
+    bool sw = commissioning_max31865_reg_write(0x00U, 0x11U);
+    check = 0xFFU;
+    bool sr = commissioning_max31865_reg_read(0x00U, &check);
+    bool stopped = sw && sr && check == 0x11U;
+    uart_printf("RTDAUTO STOP: W=%d R=%d CFG=0x%02X\r\n",
+                (int)sw, (int)sr, (unsigned int)check);
+    bool iw = commissioning_max31865_reg_write(0x00U, before);
+    check = 0xFFU;
+    bool ir = commissioning_max31865_reg_read(0x00U, &check);
+    bool restored = iw && ir && check == before;
+    uart_printf("RTDAUTO IDLE: W=%d R=%d CFG=0x%02X\r\n",
+                (int)iw, (int)ir, (unsigned int)check);
+    if (!restored) {
+        uart_printf("BENCH RTDAUTO: FAIL idle restore; disconnect USB.\r\n");
+    } else {
+        uart_printf("BENCH RTDAUTO: samples=%u plausible=%u; %s; bias off.\r\n",
+                    samples, usable,
+                    running && stopped && samples == 10U && usable == 10U ?
+                    "PASS diagnostic" : "FAIL diagnostic");
+    }
+}
+
 /* Manual fault cycle: checks reference/RTD path with FORCE- closed and
  * open, without starting an ADC conversion. USB only, PT100 connected.
  * Allow ample settling for the 100 nF RTD filter in both switch states. */
@@ -600,6 +696,12 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     } else if (length == 7 && memcmp(buffer, "RTDTEST", 7) == 0) {
         commissioning_max31865_write_read_test();
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+    } else if (length == 7 && memcmp(buffer, "RTDAUTO", 7) == 0) {
+        if (commissioning_step_active || commissioning_enable_test_active) {
+            uart_printf("BENCH RTDAUTO: refused while STEP/EN diagnostic active; send M0 first.\r\n");
+        } else {
+            commissioning_max31865_auto_test();
+        }
     } else if (length == 8 && memcmp(buffer, "RTDFAULT", 8) == 0) {
         if (commissioning_step_active || commissioning_enable_test_active) {
             uart_printf("BENCH RTDFAULT: refused while STEP/EN diagnostic active; send M0 first.\r\n");
@@ -650,7 +752,7 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
         uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
                     "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI read, RTDTEST=write/read. "
 #if SIMULATION_MODE
-                    "RTDREAD=real PT100, RTDBIAS=10s bias, RTDFAULT=fault cycle. "
+                    "RTDREAD=PT100, RTDBIAS=bias, RTDFAULT=fault, RTDAUTO=10s auto. "
 #endif
                     "MOTOR 24V OFF.\r\n");
 #endif
