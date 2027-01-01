@@ -116,39 +116,61 @@ static void commissioning_max31865_write_read_test(void)
 static void commissioning_max31865_read_temperature(void)
 {
     const uint8_t config = 0x91U; /* VBIAS, 3-wire, 50 Hz, normally off */
-    uint8_t before = 0xFFU, check = 0xFFU, fault = 0xFFU;
+    uint8_t before = 0xFFU, bias_config = 0xFFU, conversion_config = 0xFFU;
+    uint8_t idle_config = 0xFFU, fault = 0xFFU;
     uint8_t tx[3] = {0x01U, 0xFFU, 0xFFU};
     uint8_t rx[3] = {0U, 0U, 0U};
     bool ok = false;
 
-    if (!commissioning_max31865_reg_read(0x00U, &before) || before != 0x00U) {
-        uart_printf("BENCH RTDREAD: ABORT initial config=0x%02X; expected 0x00. Reset if needed.\r\n",
-                    (unsigned int)before);
+    bool initial_read = commissioning_max31865_reg_read(0x00U, &before);
+    if (!initial_read || before != 0x00U) {
+        uart_printf("BENCH RTDREAD: ABORT initial read=%s config=0x%02X; expected 0x00. Reset if needed.\r\n",
+                    initial_read ? "OK" : "FAIL", (unsigned int)before);
         return;
     }
 
-    /* Clear old fault flags, enable bias, then wait for the input filter. */
-    if (commissioning_max31865_reg_write(0x00U, config | 0x02U) &&
-        commissioning_max31865_reg_read(0x00U, &check) && check == config) {
+    /* Record stages without UART activity between SPI transactions.
+     * Boolean stage status: 1=HAL OK, 0=HAL error, -1=not attempted.
+     * A successful SPI transfer alone does not establish valid data. */
+    int bias_write = -1, bias_read = -1, trigger_write = -1;
+    int conversion_read = -1, adc_status = -1, fault_read = -1;
+    bias_write = commissioning_max31865_reg_write(0x00U, config | 0x02U);
+    if (bias_write == 1) {
+        bias_read = commissioning_max31865_reg_read(0x00U, &bias_config);
+    }
+    if (bias_read == 1 && bias_config == config) {
         vTaskDelay(pdMS_TO_TICKS(20U) + 1U);
-        if (commissioning_max31865_reg_write(0x00U, config | 0x20U)) {
-            /* 50 Hz filter: one-shot conversion takes about 62.5 ms. */
+        trigger_write = commissioning_max31865_reg_write(0x00U, config | 0x20U);
+        if (trigger_write == 1) {
             vTaskDelay(pdMS_TO_TICKS(80U) + 1U);
-            if (commissioning_max31865_reg_read(0x00U, &check) && check == config) {
+            conversion_read = commissioning_max31865_reg_read(0x00U, &conversion_config);
+            if (conversion_read == 1 && conversion_config == config) {
                 HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
-                HAL_StatusTypeDef status =
-                    HAL_SPI_TransmitReceive(&hspi1, tx, rx, sizeof(tx), 100U);
+                adc_status = (int)HAL_SPI_TransmitReceive(&hspi1, tx, rx, sizeof(tx), 100U);
                 HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
-                ok = status == HAL_OK &&
-                     commissioning_max31865_reg_read(0x07U, &fault);
+                if (adc_status == HAL_OK) {
+                    fault_read = commissioning_max31865_reg_read(0x07U, &fault);
+                    ok = fault_read == 1;
+                }
             }
         }
     }
 
-    /* Always attempt to remove bias and restore the known idle configuration,
-     * including on SPI/conversion failure. Verify before reporting success. */
-    bool restored = commissioning_max31865_reg_write(0x00U, before) &&
-                    commissioning_max31865_reg_read(0x00U, &check) && check == before;
+    /* Always attempt bias shutdown, even on failure. Read configuration
+     * independently of write success to expose the observed idle state. */
+    bool idle_write = commissioning_max31865_reg_write(0x00U, before);
+    bool idle_read = commissioning_max31865_reg_read(0x00U, &idle_config);
+    bool restored = idle_write && idle_read && idle_config == before;
+
+    uart_printf("RTDREAD BIAS: W=%d R=%d CFG=0x%02X\r\n"
+                "RTDREAD CONV: W=%d R=%d CFG=0x%02X\r\n"
+                "RTDREAD ADC: HAL=%d DATA=0x%02X%02X F_READ=%d F=0x%02X\r\n"
+                "RTDREAD IDLE: W=%d R=%d CFG=0x%02X\r\n",
+                bias_write, bias_read, (unsigned int)bias_config,
+                trigger_write, conversion_read, (unsigned int)conversion_config,
+                adc_status, (unsigned int)rx[1], (unsigned int)rx[2],
+                fault_read, (unsigned int)fault,
+                (int)idle_write, (int)idle_read, (unsigned int)idle_config);
     if (!restored) {
         uart_printf("BENCH RTDREAD: FAIL idle restore; disconnect USB and inspect SPI.\r\n");
         return;
