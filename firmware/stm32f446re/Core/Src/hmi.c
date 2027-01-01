@@ -12,6 +12,10 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdarg.h>
+#include "thermal_control.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include <math.h>
 
 /* ============================================================================
  * PRIVATE VARIABLES
@@ -104,6 +108,81 @@ static void commissioning_max31865_write_read_test(void)
                 (write_ok && read_ok && during == 0x10U &&
                  restore_ok && verify_ok && after == before) ? "PASS" : "FAIL");
 }
+
+#if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+/* USB-only sensor acquisition; does NOT feed the simulated PID or control
+ * any output. J18:1/2 paired leads, J18:3 single lead; RREF = 430 ohms.
+ * Keep the field supply, heater and motor driver physically disconnected. */
+static void commissioning_max31865_read_temperature(void)
+{
+    const uint8_t config = 0x91U; /* VBIAS, 3-wire, 50 Hz, normally off */
+    uint8_t before = 0xFFU, check = 0xFFU, fault = 0xFFU;
+    uint8_t tx[3] = {0x01U, 0xFFU, 0xFFU};
+    uint8_t rx[3] = {0U, 0U, 0U};
+    bool ok = false;
+
+    if (!commissioning_max31865_reg_read(0x00U, &before) || before != 0x00U) {
+        uart_printf("BENCH RTDREAD: ABORT initial config=0x%02X; expected 0x00. Reset if needed.\r\n",
+                    (unsigned int)before);
+        return;
+    }
+
+    /* Clear old fault flags, enable bias, then wait for the input filter. */
+    if (commissioning_max31865_reg_write(0x00U, config | 0x02U) &&
+        commissioning_max31865_reg_read(0x00U, &check) && check == config) {
+        vTaskDelay(pdMS_TO_TICKS(20U) + 1U);
+        if (commissioning_max31865_reg_write(0x00U, config | 0x20U)) {
+            /* 50 Hz filter: one-shot conversion takes about 62.5 ms. */
+            vTaskDelay(pdMS_TO_TICKS(80U) + 1U);
+            if (commissioning_max31865_reg_read(0x00U, &check) && check == config) {
+                HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
+                HAL_StatusTypeDef status =
+                    HAL_SPI_TransmitReceive(&hspi1, tx, rx, sizeof(tx), 100U);
+                HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
+                ok = status == HAL_OK &&
+                     commissioning_max31865_reg_read(0x07U, &fault);
+            }
+        }
+    }
+
+    /* Always attempt to remove bias and restore the known idle configuration,
+     * including on SPI/conversion failure. Verify before reporting success. */
+    bool restored = commissioning_max31865_reg_write(0x00U, before) &&
+                    commissioning_max31865_reg_read(0x00U, &check) && check == before;
+    if (!restored) {
+        uart_printf("BENCH RTDREAD: FAIL idle restore; disconnect USB and inspect SPI.\r\n");
+        return;
+    }
+    if (!ok) {
+        uart_printf("BENCH RTDREAD: FAIL SPI or conversion; bias off.\r\n");
+        return;
+    }
+
+    uint16_t word = ((uint16_t)rx[1] << 8) | rx[2];
+    uint16_t raw = word >> 1;
+    float resistance = (float)raw * RTD_REFERENCE_OHM / 32768.0f;
+    if ((word & 1U) != 0U || fault != 0U || raw == 0U || raw == 0x7FFFU) {
+        uart_printf("BENCH RTDREAD: FAIL raw=%u, R=%.2f ohm, fault=0x%02X, flag=%u.\r\n",
+                    (unsigned int)raw, resistance, (unsigned int)fault,
+                    (unsigned int)(word & 1U));
+        return;
+    }
+
+    /* Positive-temperature Callendar-Van Dusen equation, 0..300 C bench
+     * range. Stable quadratic root avoids cancellation close to 0 C. */
+    float delta = resistance / RTD_NOMINAL_OHM - 1.0f;
+    float discriminant = RTD_A * RTD_A + 4.0f * RTD_B * delta;
+    float temp = discriminant >= 0.0f ?
+                 (2.0f * delta) / (RTD_A + sqrtf(discriminant)) : -1.0f;
+    if (!(temp >= 0.0f && temp <= 300.0f)) {
+        uart_printf("BENCH RTDREAD: FAIL out of range; raw=%u, R=%.2f ohm, fault=0x%02X.\r\n",
+                    (unsigned int)raw, resistance, (unsigned int)fault);
+        return;
+    }
+    uart_printf("BENCH RTDREAD: raw=%u, R=%.2f ohm, Temp=%.2f C, fault=0x%02X; PASS.\r\n",
+                (unsigned int)raw, resistance, temp, (unsigned int)fault);
+}
+#endif
 
 static volatile bool commissioning_step_active = false;
 static uint32_t commissioning_step_started_ms = 0U;
@@ -392,6 +471,14 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
         commissioning_max31865_read_config();
     } else if (length == 7 && memcmp(buffer, "RTDTEST", 7) == 0) {
         commissioning_max31865_write_read_test();
+#if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+    } else if (length == 7 && memcmp(buffer, "RTDREAD", 7) == 0) {
+        if (commissioning_step_active || commissioning_enable_test_active) {
+            uart_printf("BENCH RTDREAD: refused while STEP/EN diagnostic active; send M0 first.\r\n");
+        } else {
+            commissioning_max31865_read_temperature();
+        }
+#endif
     } else if (length == 3 && memcmp(buffer, "EN1", 3) == 0 &&
                !SWEXAI_MOTOR_TEST_ENABLED) {
         /* Unpowered ENA- sinking test only. Does NOT control driver power. */
@@ -422,13 +509,16 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
 #else
         uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
                     "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI read, RTDTEST=write/read. "
+#if SIMULATION_MODE
+                    "RTDREAD=real PT100. "
+#endif
                     "MOTOR 24V OFF.\r\n");
 #endif
     } else {
 #if SWEXAI_MOTOR_TEST_ENABLED
         uart_printf("MOTOR MODE: rejected. Use MRUN, M0 or ?.\r\n");
 #else
-        uart_printf("BENCH ONLY: rejected. Use M100, MTEST, EN1, EN0, M0, RTD?, RTDTEST or ?.\r\n");
+        uart_printf("BENCH ONLY: rejected. Use ? for available bench commands.\r\n");
 #endif
     }
     return;
