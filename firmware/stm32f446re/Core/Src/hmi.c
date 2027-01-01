@@ -110,6 +110,39 @@ static void commissioning_max31865_write_read_test(void)
 }
 
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+/* Bias-only multimeter test, with no ADC conversion or actuator activity.
+ * HMI task sleeps during the bounded observation window; safety tasks run.
+ * Prepare meter probes before issuing the command. USB power only. */
+static void commissioning_max31865_bias_test(void)
+{
+    const uint8_t config = 0x91U;
+    uint8_t before = 0xFFU, during = 0xFFU, after = 0xFFU;
+    bool initial_read = commissioning_max31865_reg_read(0x00U, &before);
+    if (!initial_read || before != 0x00U) {
+        uart_printf("BENCH RTDBIAS: ABORT initial read=%s config=0x%02X; expected 0x00.\r\n",
+                    initial_read ? "OK" : "FAIL", (unsigned int)before);
+        return;
+    }
+    bool write_ok = commissioning_max31865_reg_write(0x00U, config);
+    bool read_ok = commissioning_max31865_reg_read(0x00U, &during);
+    bool enabled = write_ok && read_ok && during == config;
+    if (enabled) {
+        uart_printf("BENCH RTDBIAS: CFG=0x91; BIAS ON for 10 s; measure VBIAS to GND_LOGIC.\r\n");
+        vTaskDelay(pdMS_TO_TICKS(10000U) + 1U);
+    } else {
+        uart_printf("BENCH RTDBIAS: enable FAIL W=%d R=%d CFG=0x%02X.\r\n",
+                    (int)write_ok, (int)read_ok, (unsigned int)during);
+    }
+    /* Restore idle on every path after the attempted bias write. */
+    bool idle_write = commissioning_max31865_reg_write(0x00U, before);
+    bool idle_read = commissioning_max31865_reg_read(0x00U, &after);
+    bool restored = idle_write && idle_read && after == before;
+    uart_printf("BENCH RTDBIAS: idle W=%d R=%d CFG=0x%02X; %s.\r\n",
+                (int)idle_write, (int)idle_read, (unsigned int)after,
+                restored ? (enabled ? "BIAS OFF; sequence PASS" : "BIAS OFF; enable FAIL") :
+                           "FAIL idle restore; disconnect USB");
+}
+
 /* USB-only sensor acquisition; does NOT feed the simulated PID or control
  * any output. J18:1/2 paired leads, J18:3 single lead; RREF = 430 ohms.
  * Keep the field supply, heater and motor driver physically disconnected. */
@@ -509,6 +542,12 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     } else if (length == 7 && memcmp(buffer, "RTDTEST", 7) == 0) {
         commissioning_max31865_write_read_test();
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+    } else if (length == 7 && memcmp(buffer, "RTDBIAS", 7) == 0) {
+        if (commissioning_step_active || commissioning_enable_test_active) {
+            uart_printf("BENCH RTDBIAS: refused while STEP/EN diagnostic active; send M0 first.\r\n");
+        } else {
+            commissioning_max31865_bias_test();
+        }
     } else if (length == 7 && memcmp(buffer, "RTDREAD", 7) == 0) {
         if (commissioning_step_active || commissioning_enable_test_active) {
             uart_printf("BENCH RTDREAD: refused while STEP/EN diagnostic active; send M0 first.\r\n");
@@ -547,7 +586,7 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
         uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
                     "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI read, RTDTEST=write/read. "
 #if SIMULATION_MODE
-                    "RTDREAD=real PT100. "
+                    "RTDREAD=real PT100, RTDBIAS=10s bias test. "
 #endif
                     "MOTOR 24V OFF.\r\n");
 #endif
