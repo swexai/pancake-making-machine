@@ -110,6 +110,64 @@ static void commissioning_max31865_write_read_test(void)
 }
 
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+/* Manual fault cycle: checks reference/RTD path with FORCE- closed and
+ * open, without starting an ADC conversion. USB only, PT100 connected.
+ * Allow ample settling for the 100 nF RTD filter in both switch states. */
+static void commissioning_max31865_fault_test(void)
+{
+    const uint8_t config = 0x91U;
+    uint8_t before = 0xFFU, bias = 0xFFU, closed = 0xFFU;
+    uint8_t open = 0xFFU, fault = 0xFFU, idle = 0xFFU;
+    if (!commissioning_max31865_reg_read(0x00U, &before) || before != 0x00U) {
+        uart_printf("BENCH RTDFAULT: ABORT initial config=0x%02X; expected 0x00.\r\n",
+                    (unsigned int)before);
+        return;
+    }
+    int bw = -1, br = -1, cw = -1, cr = -1, ow = -1, or_result = -1;
+    bw = commissioning_max31865_reg_write(0x00U, config | 0x02U);
+    if (bw == 1) {
+        vTaskDelay(pdMS_TO_TICKS(20U) + 1U);
+        br = commissioning_max31865_reg_read(0x00U, &bias);
+    }
+    if (br == 1 && bias == config) {
+        cw = commissioning_max31865_reg_write(0x00U, config | 0x08U);
+        if (cw == 1) {
+            vTaskDelay(pdMS_TO_TICKS(20U) + 1U);
+            cr = commissioning_max31865_reg_read(0x00U, &closed);
+        }
+        if (cr == 1 && closed == (config | 0x08U)) {
+            ow = commissioning_max31865_reg_write(0x00U, config | 0x0CU);
+            if (ow == 1) {
+                vTaskDelay(pdMS_TO_TICKS(20U) + 1U);
+                or_result = commissioning_max31865_reg_read(0x00U, &open);
+            }
+        }
+    }
+    bool complete = or_result == 1 && open == config;
+    /* Capture fault register even if the state machine did not complete.
+     * Interpret zero as no flags only if the entire cycle completed. */
+    bool fr = commissioning_max31865_reg_read(0x07U, &fault);
+    bool iw = commissioning_max31865_reg_write(0x00U, before);
+    bool ir = commissioning_max31865_reg_read(0x00U, &idle);
+    bool restored = iw && ir && idle == before;
+    uart_printf("RTDFAULT BIAS: W=%d R=%d CFG=0x%02X\r\n"
+                "RTDFAULT CLOSED: W=%d R=%d CFG=0x%02X\r\n"
+                "RTDFAULT OPEN: W=%d R=%d CFG=0x%02X\r\n"
+                "RTDFAULT STATUS: R=%d F=0x%02X\r\n"
+                "RTDFAULT IDLE: W=%d R=%d CFG=0x%02X\r\n",
+                bw, br, (unsigned int)bias, cw, cr, (unsigned int)closed,
+                ow, or_result, (unsigned int)open, (int)fr, (unsigned int)fault,
+                (int)iw, (int)ir, (unsigned int)idle);
+    if (!restored) {
+        uart_printf("BENCH RTDFAULT: FAIL idle restore; disconnect USB.\r\n");
+    } else if (!complete || !fr) {
+        uart_printf("BENCH RTDFAULT: FAIL cycle incomplete or SPI error; bias off.\r\n");
+    } else {
+        uart_printf("BENCH RTDFAULT: cycle complete; fault=0x%02X; %s; bias off.\r\n",
+                    (unsigned int)fault, fault == 0U ? "PASS" : "FAIL");
+    }
+}
+
 /* Bias-only multimeter test, with no ADC conversion or actuator activity.
  * HMI task sleeps during the bounded observation window; safety tasks run.
  * Prepare meter probes before issuing the command. USB power only. */
@@ -542,6 +600,12 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     } else if (length == 7 && memcmp(buffer, "RTDTEST", 7) == 0) {
         commissioning_max31865_write_read_test();
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+    } else if (length == 8 && memcmp(buffer, "RTDFAULT", 8) == 0) {
+        if (commissioning_step_active || commissioning_enable_test_active) {
+            uart_printf("BENCH RTDFAULT: refused while STEP/EN diagnostic active; send M0 first.\r\n");
+        } else {
+            commissioning_max31865_fault_test();
+        }
     } else if (length == 7 && memcmp(buffer, "RTDBIAS", 7) == 0) {
         if (commissioning_step_active || commissioning_enable_test_active) {
             uart_printf("BENCH RTDBIAS: refused while STEP/EN diagnostic active; send M0 first.\r\n");
@@ -586,7 +650,7 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
         uart_printf("UNPOWERED BENCH ONLY: M100=10 us pulse, MTEST=50%% PWM, "
                     "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI read, RTDTEST=write/read. "
 #if SIMULATION_MODE
-                    "RTDREAD=real PT100, RTDBIAS=10s bias test. "
+                    "RTDREAD=real PT100, RTDBIAS=10s bias, RTDFAULT=fault cycle. "
 #endif
                     "MOTOR 24V OFF.\r\n");
 #endif
