@@ -134,6 +134,8 @@ static void commissioning_max31865_read_temperature(void)
      * A successful SPI transfer alone does not establish valid data. */
     int bias_write = -1, bias_read = -1, trigger_write = -1;
     int conversion_read = -1, adc_status = -1, fault_read = -1;
+    uint32_t conversion_elapsed_ms = 0U;
+    unsigned int polls = 0U;
     bias_write = commissioning_max31865_reg_write(0x00U, config | 0x02U);
     if (bias_write == 1) {
         bias_read = commissioning_max31865_reg_read(0x00U, &bias_config);
@@ -142,8 +144,20 @@ static void commissioning_max31865_read_temperature(void)
         vTaskDelay(pdMS_TO_TICKS(20U) + 1U);
         trigger_write = commissioning_max31865_reg_write(0x00U, config | 0x20U);
         if (trigger_write == 1) {
-            vTaskDelay(pdMS_TO_TICKS(80U) + 1U);
-            conversion_read = commissioning_max31865_reg_read(0x00U, &conversion_config);
+            /* Normal 50 Hz conversion max: 66 ms. Bounded diagnostic
+             * polling distinguishes slow completion from a stuck D5 bit.
+             * The poll count also bounds the wait if the HAL tick is wrong. */
+            uint32_t started = HAL_GetTick();
+            for (polls = 0U; polls < 10U; ) {
+                vTaskDelay(pdMS_TO_TICKS(polls == 0U ? 80U : 20U) + 1U);
+                ++polls;
+                conversion_read = commissioning_max31865_reg_read(0x00U, &conversion_config);
+                conversion_elapsed_ms = HAL_GetTick() - started;
+                if (conversion_read != 1 || conversion_config != (config | 0x20U) ||
+                    conversion_elapsed_ms >= 250U) {
+                    break;
+                }
+            }
             if (conversion_read == 1 && conversion_config == config) {
                 HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_RESET);
                 adc_status = (int)HAL_SPI_TransmitReceive(&hspi1, tx, rx, sizeof(tx), 100U);
@@ -163,11 +177,12 @@ static void commissioning_max31865_read_temperature(void)
     bool restored = idle_write && idle_read && idle_config == before;
 
     uart_printf("RTDREAD BIAS: W=%d R=%d CFG=0x%02X\r\n"
-                "RTDREAD CONV: W=%d R=%d CFG=0x%02X\r\n"
+                "RTDREAD CONV: W=%d R=%d CFG=0x%02X t=%lu ms n=%u\r\n"
                 "RTDREAD ADC: HAL=%d DATA=0x%02X%02X F_READ=%d F=0x%02X\r\n"
                 "RTDREAD IDLE: W=%d R=%d CFG=0x%02X\r\n",
                 bias_write, bias_read, (unsigned int)bias_config,
                 trigger_write, conversion_read, (unsigned int)conversion_config,
+                (unsigned long)conversion_elapsed_ms, polls,
                 adc_status, (unsigned int)rx[1], (unsigned int)rx[2],
                 fault_read, (unsigned int)fault,
                 (int)idle_write, (int)idle_read, (unsigned int)idle_config);
