@@ -110,6 +110,31 @@ static void commissioning_max31865_write_read_test(void)
 }
 
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+/* SPI controller loopback. Physically disconnect the complete carrier
+ * and all external devices before linking NUCLEO PA7 (MOSI) to PA6
+ * (MISO) through 1 kohm. CS remains high; no peripheral is addressed. */
+static void commissioning_spi_loopback_test(void)
+{
+    uint8_t tx[] = {0x00U, 0xFFU, 0xA5U, 0x5AU, 0x81U, 0x7EU, 0x3CU, 0xC3U};
+    uint8_t rx[sizeof(tx)] = {0U};
+    if (HAL_SPI_GetState(&hspi1) != HAL_SPI_STATE_READY) {
+        uart_printf("BENCH SPILOOP: refused; SPI not ready.\r\n");
+        return;
+    }
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
+    HAL_StatusTypeDef status =
+        HAL_SPI_TransmitReceive(&hspi1, tx, rx, sizeof(tx), 100U);
+    bool match = status == HAL_OK && memcmp(tx, rx, sizeof(tx)) == 0;
+    uart_printf("SPILOOP TX: 00 FF A5 5A 81 7E 3C C3\r\n"
+                "SPILOOP RX: %02X %02X %02X %02X %02X %02X %02X %02X\r\n"
+                "BENCH SPILOOP: HAL=%u; %s.\r\n",
+                (unsigned int)rx[0], (unsigned int)rx[1],
+                (unsigned int)rx[2], (unsigned int)rx[3],
+                (unsigned int)rx[4], (unsigned int)rx[5],
+                (unsigned int)rx[6], (unsigned int)rx[7],
+                (unsigned int)status, match ? "PASS" : "FAIL");
+}
+
 /* Static, meter-friendly output test. USB only; no actuators connected.
  * Disable SPI and temporarily drive PA5/PA7 as GPIO. CS stays high
  * during SCK/MOSI transitions; during the CS test SCK is held low.
@@ -737,6 +762,12 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     } else if (length == 7 && memcmp(buffer, "RTDTEST", 7) == 0) {
         commissioning_max31865_write_read_test();
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+    } else if (length == 7 && memcmp(buffer, "SPILOOP", 7) == 0) {
+        if (commissioning_step_active || commissioning_enable_test_active) {
+            uart_printf("BENCH SPI: refused while STEP/EN diagnostic active; send M0 first.\r\n");
+        } else {
+            commissioning_spi_loopback_test();
+        }
     } else if ((length == 5 && memcmp(buffer, "SPICS", 5) == 0) ||
                (length == 6 && memcmp(buffer, "SPISCK", 6) == 0) ||
                (length == 7 && memcmp(buffer, "SPIMOSI", 7) == 0)) {
@@ -809,6 +840,9 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
                     "SPICS/SPISCK/SPIMOSI=static pin tests. "
 #endif
                     "MOTOR 24V OFF.\r\n");
+#if SIMULATION_MODE
+        uart_printf("SPILOOP=NUCLEO only; carrier disconnected; PA7 to PA6 via 1k.\r\n");
+#endif
 #endif
     } else {
 #if SWEXAI_MOTOR_TEST_ENABLED
