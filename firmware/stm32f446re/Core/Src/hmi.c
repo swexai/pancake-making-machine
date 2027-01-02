@@ -110,6 +110,47 @@ static void commissioning_max31865_write_read_test(void)
 }
 
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+/* Static, meter-friendly output test. USB only; no actuators connected.
+ * Disable SPI and temporarily drive PA5/PA7 as GPIO. CS stays high
+ * during SCK/MOSI transitions; during the CS test SCK is held low.
+ * PA6 (MISO) remains an input. Restore original SPI AF and SPE state. */
+static void commissioning_spi_pin_test(uint16_t pin, const char *name)
+{
+    if (HAL_SPI_GetState(&hspi1) != HAL_SPI_STATE_READY) {
+        uart_printf("BENCH %s: refused; SPI not ready.\r\n", name);
+        return;
+    }
+    bool was_enabled = (hspi1.Instance->CR1 & SPI_CR1_SPE) != 0U;
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
+    __HAL_SPI_DISABLE(&hspi1);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5 | GPIO_PIN_7, GPIO_PIN_RESET);
+    GPIO_InitTypeDef gpio = {0};
+    gpio.Pin = GPIO_PIN_5 | GPIO_PIN_7;
+    gpio.Mode = GPIO_MODE_OUTPUT_PP;
+    gpio.Pull = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(GPIOA, &gpio);
+
+    HAL_GPIO_WritePin(GPIOA, pin, GPIO_PIN_SET);
+    uart_printf("BENCH %s: HIGH for 10 s; expect ~3.3 V.\r\n", name);
+    vTaskDelay(pdMS_TO_TICKS(10000U) + 1U);
+    HAL_GPIO_WritePin(GPIOA, pin, GPIO_PIN_RESET);
+    uart_printf("BENCH %s: LOW for 10 s; expect ~0 V.\r\n", name);
+    vTaskDelay(pdMS_TO_TICKS(10000U) + 1U);
+
+    /* Deselect before restoring alternate functions or enabling SPI. */
+    HAL_GPIO_WritePin(CS_MAX31865_GPIO_Port, CS_MAX31865_Pin, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_5 | GPIO_PIN_7, GPIO_PIN_RESET);
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+    gpio.Alternate = GPIO_AF5_SPI1;
+    HAL_GPIO_Init(GPIOA, &gpio);
+    if (was_enabled) {
+        __HAL_SPI_ENABLE(&hspi1);
+    }
+    uart_printf("BENCH %s: complete; CS HIGH, SPI configuration restored.\r\n", name);
+}
+
 /* Independent continuous-mode sensor diagnostic. USB only; no real thermal
  * control, motor or heater. Keep the 50 Hz filter unchanged until auto mode
  * has been disabled. A fault or SPI error ends the observation early. */
@@ -696,6 +737,18 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
     } else if (length == 7 && memcmp(buffer, "RTDTEST", 7) == 0) {
         commissioning_max31865_write_read_test();
 #if SIMULATION_MODE && !SWEXAI_MOTOR_TEST_ENABLED
+    } else if ((length == 5 && memcmp(buffer, "SPICS", 5) == 0) ||
+               (length == 6 && memcmp(buffer, "SPISCK", 6) == 0) ||
+               (length == 7 && memcmp(buffer, "SPIMOSI", 7) == 0)) {
+        if (commissioning_step_active || commissioning_enable_test_active) {
+            uart_printf("BENCH SPI: refused while STEP/EN diagnostic active; send M0 first.\r\n");
+        } else if (length == 5) {
+            commissioning_spi_pin_test(CS_MAX31865_Pin, "SPICS");
+        } else if (length == 6) {
+            commissioning_spi_pin_test(GPIO_PIN_5, "SPISCK");
+        } else {
+            commissioning_spi_pin_test(GPIO_PIN_7, "SPIMOSI");
+        }
     } else if (length == 7 && memcmp(buffer, "RTDAUTO", 7) == 0) {
         if (commissioning_step_active || commissioning_enable_test_active) {
             uart_printf("BENCH RTDAUTO: refused while STEP/EN diagnostic active; send M0 first.\r\n");
@@ -753,6 +806,7 @@ void hmi_process_command(uint8_t *buffer, uint16_t length)
                     "EN1/EN0=enable pin test (5s max), M0=STOP, RTD?=SPI read, RTDTEST=write/read. "
 #if SIMULATION_MODE
                     "RTDREAD=PT100, RTDBIAS=bias, RTDFAULT=fault, RTDAUTO=10s auto. "
+                    "SPICS/SPISCK/SPIMOSI=static pin tests. "
 #endif
                     "MOTOR 24V OFF.\r\n");
 #endif
